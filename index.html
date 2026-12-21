@@ -12,6 +12,9 @@
     --ivory: #F1EDDE;
     --nav-bottom: 43px;
     --left-axis: 10%;
+    --title-width: 30%;
+    --title-center: 25%;
+    --logo-offset: 0px;
 }
 
 body {
@@ -49,8 +52,8 @@ body {
 #title-group {
     position: fixed;
     left: var(--left-axis);
-    top: 50%;
-    width: 30%;
+    top: calc(50% - 100px);
+    width: var(--title-width);
     z-index: 5;
 }
 
@@ -61,22 +64,33 @@ body {
     pointer-events: none;
 }
 
-/* BOUTON BANDE-ANNONCE */
+/* BOUTON BANDE ANNONCE */
 
 #trailer-button {
     position: fixed;
     top: calc(var(--nav-bottom) + 22px);
-    left: var(--left-axis);
-    padding: 9.6px 21.6px;
+    left: var(--title-center);
+    transform: translateX(-50%);
+    box-sizing: border-box;
+    width: 110px;
+    height: 100px;
+    padding: 8px;
     border: 1px solid var(--gold);
     background: rgba(0,0,0,0.35);
     color: var(--gold);
     font-family: inherit;
-    font-size: 14.4px;
-    letter-spacing: 1.8px;
-    white-space: nowrap;
+    font-size: 19px;
+    font-weight: normal;
+    letter-spacing: 1px;
+    line-height: 1.2;
+    text-align: center;
     cursor: pointer;
     z-index: 25;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     transition: background 0.3s, box-shadow 0.3s;
 }
 
@@ -87,7 +101,7 @@ body {
 
 .play-icon {
     color: var(--gold);
-    margin-right: 9.6px;
+    font-size: 14px;
 }
 
 /* TRACE LUMINEUSE */
@@ -115,7 +129,7 @@ header {
     top: 0;
     left: 0;
     width: 100%;
-    background: rgba(0,0,0,0.40);
+    background: rgba(0,0,0,0.15);
     z-index: 30;
     cursor: default;
 }
@@ -131,10 +145,10 @@ header {
 
 .logo-container {
     position: relative;
-    width: 73px;
+    width: 100px;
     height: 43px;
     flex-shrink: 0;
-    overflow: hidden;
+    overflow: visible;
     display: flex;
     align-items: center;
     justify-content: flex-start;
@@ -142,7 +156,7 @@ header {
 
 .logo {
     position: absolute;
-    left: 0;
+    left: var(--logo-offset);
     width: 73px;
     height: 73px;
     background: var(--gold);
@@ -152,6 +166,7 @@ header {
     mask-position: center;
     mask-repeat: no-repeat;
     transform: rotate(-90deg);
+    clip-path: inset(15px 0);
 }
 
 nav {
@@ -254,6 +269,8 @@ nav a:hover {
 
     :root {
         --left-axis: 10%;
+        --title-width: 60%;
+        --title-center: 40%;
     }
 
     .navigation {
@@ -269,6 +286,7 @@ nav a:hover {
     .logo {
         width: 43px;
         height: 43px;
+        clip-path: none;
     }
 
     nav {
@@ -282,13 +300,13 @@ nav a:hover {
     }
 
     #title-group {
-        top: 50%;
-        width: 60%;
+        top: calc(50% - 100px);
     }
 
     #trailer-button {
-        font-size: 12px;
-        padding: 8.4px 14.4px;
+        width: 90px;
+        height: 85px;
+        font-size: 16px;
     }
 
     #trailer-modal {
@@ -323,11 +341,17 @@ nav a:hover {
 
 </div>
 
-<!-- BANDE-ANNONCE -->
+<!-- BANDE ANNONCE -->
 
 <button id="trailer-button" type="button">
+
     <span class="play-icon" aria-hidden="true">▶</span>
-    Bande-annonce
+
+    <span>
+        Bande<br>
+        annonce
+    </span>
+
 </button>
 
 <!-- TRACE LUMINEUSE -->
@@ -362,7 +386,7 @@ nav a:hover {
 
 </header>
 
-<!-- FENÊTRE BANDE-ANNONCE -->
+<!-- FENÊTRE BANDE ANNONCE -->
 
 <dialog id="trailer-modal"
         aria-labelledby="trailer-title">
@@ -466,7 +490,7 @@ resizeCanvas();
 
 window.addEventListener("resize", resizeCanvas);
 
-/* HALO LUMINEUX */
+/* HALO LUMINEUX IVOIRE */
 
 const glow = document.createElement("canvas");
 
@@ -480,18 +504,20 @@ const gradient = glowCtx.createRadialGradient(
     128, 128, 128
 );
 
-gradient.addColorStop(0, "rgba(255,255,255,1)");
-gradient.addColorStop(0.15, "rgba(255,255,255,0.90)");
-gradient.addColorStop(0.35, "rgba(255,255,255,0.65)");
-gradient.addColorStop(0.55, "rgba(255,255,255,0.35)");
-gradient.addColorStop(0.75, "rgba(255,255,255,0.12)");
-gradient.addColorStop(0.90, "rgba(255,255,255,0.025)");
-gradient.addColorStop(1, "rgba(255,255,255,0)");
+/* Ivoire #F1EDDE : RGB 241, 237, 222 */
+
+gradient.addColorStop(0, "rgba(241,237,222,1)");
+gradient.addColorStop(0.15, "rgba(241,237,222,0.90)");
+gradient.addColorStop(0.35, "rgba(241,237,222,0.65)");
+gradient.addColorStop(0.55, "rgba(241,237,222,0.35)");
+gradient.addColorStop(0.75, "rgba(241,237,222,0.12)");
+gradient.addColorStop(0.90, "rgba(241,237,222,0.025)");
+gradient.addColorStop(1, "rgba(241,237,222,0)");
 
 glowCtx.fillStyle = gradient;
 glowCtx.fillRect(0, 0, 256, 256);
 
-/* PARTICULES UNIFORMES */
+/* CRÉATION DES PARTICULES */
 
 function createParticle(x, y, time) {
 
@@ -607,6 +633,8 @@ window.addEventListener("blur", hideCursorLight);
 
 function drawLight(x, y, size, alpha) {
 
+    if (size <= 0 || alpha <= 0) return;
+
     ctx.globalAlpha = alpha;
 
     ctx.drawImage(
@@ -658,22 +686,34 @@ function animate(now) {
         const progress = age / duration;
         const life = 1 - progress;
 
+        /* DIMINUTION PROGRESSIVE DE LA LUMIÈRE */
+
         const alpha =
             particle.intensity * Math.pow(life, 1.4);
+
+        /* DIMINUTION PROGRESSIVE DE LA TAILLE */
+
+        const currentSize =
+            particle.size * Math.pow(life, 0.85);
 
         drawLight(
             particle.x + particle.driftX * progress,
             particle.y + particle.driftY * progress,
-            particle.size,
+            currentSize,
             alpha
         );
     }
 
-    /* HALO PRINCIPAL */
+    /* HALO PRINCIPAL IVOIRE */
 
     if (mouse) {
 
-        drawLight(mouse.x, mouse.y, diameter, 1);
+        drawLight(
+            mouse.x,
+            mouse.y,
+            diameter,
+            1
+        );
     }
 
     ctx.restore();
@@ -683,7 +723,7 @@ function animate(now) {
 
 requestAnimationFrame(animate);
 
-/* OUVERTURE DE LA BANDE-ANNONCE */
+/* OUVERTURE DE LA BANDE ANNONCE */
 
 const trailerButton =
     document.getElementById("trailer-button");
@@ -719,7 +759,7 @@ trailerButton.addEventListener("click", () => {
         "https://www.youtube-nocookie.com/embed/cHj9Abdtr-w?autoplay=1&rel=0";
 });
 
-/* FERMETURE DE LA BANDE-ANNONCE */
+/* FERMETURE DE LA BANDE ANNONCE */
 
 closeTrailer.addEventListener("click", () => {
 
