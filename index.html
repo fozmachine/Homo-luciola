@@ -10,7 +10,7 @@
         body {
             margin: 0;
             background: black;
-            overflow: hidden;
+            font-family: Arial, sans-serif;
         }
 
         #background-video {
@@ -22,20 +22,70 @@
             z-index: 0;
         }
 
-        .logo-container {
+        header {
             position: fixed;
-            inset: 0;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 10;
+        }
+
+        .navigation {
+            padding: 10px 5% 10px 20%;
             display: flex;
-            justify-content: center;
             align-items: center;
-            z-index: 1;
-            mix-blend-mode: screen;
+            justify-content: space-between;
+            gap: 30px;
         }
 
         .logo {
-            width: 60%;
-            max-width: 900px;
+            width: 110px;
             height: auto;
+            mix-blend-mode: screen;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 35px;
+            margin-left: auto;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 15px;
+            letter-spacing: 1px;
+            transition: opacity 0.3s;
+        }
+
+        nav a:hover {
+            opacity: 0.5;
+        }
+
+        @media (max-width: 700px) {
+            .navigation {
+                padding: 10px 5%;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .logo {
+                width: 80px;
+            }
+
+            nav {
+                margin-left: 0;
+                gap: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            nav a {
+                font-size: 12px;
+            }
         }
     </style>
 </head>
@@ -48,23 +98,35 @@
            src="_Boucleflash_lucio_Fonk.mov">
     </video>
 
-    <main class="logo-container">
-        <img class="logo"
-             src="_Logo_holu.png"
-             alt="Homo-Luciola">
-    </main>
+    <header>
+        <div class="navigation">
+
+            <img class="logo"
+                 src="_Logo_holu.png"
+                 alt="Homo-Luciola">
+
+            <nav>
+                <a href="#presentation">Présentation</a>
+                <a href="#equipe">Équipe</a>
+                <a href="#date">Date</a>
+                <a href="#contact">Contact</a>
+            </nav>
+
+        </div>
+    </header>
 
     <script>
         const video = document.getElementById("background-video");
 
-        video.defaultPlaybackRate = 0.5;
-        video.playbackRate = 0.5;
+        video.defaultPlaybackRate = 0.25;
+        video.playbackRate = 0.25;
 
         video.addEventListener("loadedmetadata", () => {
-            video.playbackRate = 0.5;
+            video.playbackRate = 0.25;
         });
     </script>
 
 </body>
 </html>
+
 
