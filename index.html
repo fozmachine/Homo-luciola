@@ -17,12 +17,6 @@
             font-family: Arial, sans-serif;
         }
 
-        @media (hover: hover) and (pointer: fine) {
-            body, a {
-                cursor: none;
-            }
-        }
-
         #background-video {
             position: fixed;
             inset: 0;
@@ -32,14 +26,38 @@
             z-index: 0;
         }
 
+        /* TITRE PRINCIPAL HOMO-LUCIOLA */
+
+        #wordmark {
+            position: fixed;
+            left: 5%;
+            top: 50%;
+            width: 40%;
+            height: auto;
+            transform: translateY(-50%);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* TRACE LUMINEUSE */
+
         #light-trail {
             position: fixed;
             inset: 0;
             width: 100%;
             height: 100%;
             pointer-events: none;
+            opacity: 0.50;
             z-index: 20;
         }
+
+        @media (hover: hover) and (pointer: fine) {
+            body.light-active {
+                cursor: none;
+            }
+        }
+
+        /* BARRE DE NAVIGATION */
 
         header {
             position: fixed;
@@ -47,7 +65,8 @@
             left: 0;
             width: 100%;
             background: rgba(0, 0, 0, 0.40);
-            z-index: 10;
+            z-index: 30;
+            cursor: default;
         }
 
         .navigation {
@@ -98,6 +117,7 @@
             letter-spacing: 1px;
             white-space: nowrap;
             transition: opacity 0.3s;
+            cursor: default;
         }
 
         nav a:hover {
@@ -140,11 +160,18 @@
                 font-size: 10px;
                 letter-spacing: 0;
             }
+
+            #wordmark {
+                left: 10%;
+                width: 80%;
+            }
         }
     </style>
 </head>
 
 <body>
+
+    <!-- VIDÉO DE FOND -->
 
     <video id="background-video"
            autoplay muted loop playsinline
@@ -152,9 +179,19 @@
            src="_Boucleflash_lucio_Fonk.mov">
     </video>
 
+    <!-- TITRE VECTORIEL PRINCIPAL -->
+
+    <img id="wordmark"
+         src="homo-luciola-wordmark.svg"
+         alt="Homo-Luciola">
+
+    <!-- INTERACTIVITÉ LUMINEUSE -->
+
     <canvas id="light-trail" aria-hidden="true"></canvas>
 
-    <header>
+    <!-- NAVIGATION -->
+
+    <header id="navigation-bar">
         <div class="navigation">
 
             <div class="logo-container"
@@ -177,6 +214,7 @@
     </header>
 
     <script>
+
         // VITESSE DE LA VIDÉO
 
         const video = document.getElementById("background-video");
@@ -189,19 +227,20 @@
         });
 
 
-        // TRACE LUMINEUSE INTERACTIVE
+        // PARAMÈTRES DE LA TRACE LUMINEUSE
 
         const canvas = document.getElementById("light-trail");
         const ctx = canvas.getContext("2d");
+        const header = document.getElementById("navigation-bar");
 
-        const duration = 3000;
-        const diameter = 35;
-        const opacity = 0.70;
+        const duration = 2000;
+        const diameter = 50;
         const spacing = 5;
 
         let points = [];
         let mouse = null;
         let previous = null;
+
 
         function resizeCanvas() {
             const ratio = window.devicePixelRatio || 1;
@@ -217,31 +256,41 @@
         window.addEventListener("resize", resizeCanvas);
 
 
-        // CRÉATION DU POINT LUMINEUX DIFFUS
+        // CRÉATION DU HALO DIFFUS
 
         const glow = document.createElement("canvas");
 
-        glow.width = 140;
-        glow.height = 140;
+        glow.width = 200;
+        glow.height = 200;
 
         const glowCtx = glow.getContext("2d");
 
         const gradient = glowCtx.createRadialGradient(
-            70, 70, 0,
-            70, 70, 70
+            100, 100, 0,
+            100, 100, 100
         );
 
         gradient.addColorStop(0, "rgba(255,255,255,1)");
-        gradient.addColorStop(0.25, "rgba(255,255,255,0.85)");
-        gradient.addColorStop(0.60, "rgba(255,255,255,0.35)");
-        gradient.addColorStop(0.86, "rgba(255,255,255,0.08)");
+        gradient.addColorStop(0.15, "rgba(255,255,255,0.80)");
+        gradient.addColorStop(0.35, "rgba(255,255,255,0.45)");
+        gradient.addColorStop(0.60, "rgba(255,255,255,0.15)");
+        gradient.addColorStop(0.85, "rgba(255,255,255,0.02)");
         gradient.addColorStop(1, "rgba(255,255,255,0)");
 
         glowCtx.fillStyle = gradient;
-        glowCtx.fillRect(0, 0, 140, 140);
+        glowCtx.fillRect(0, 0, 200, 200);
 
 
-        // CAPTURE DU MOUVEMENT DE LA SOURIS
+        // RETOUR AU CURSEUR CLASSIQUE
+
+        function hideCursorLight() {
+            mouse = null;
+            previous = null;
+            document.body.classList.remove("light-active");
+        }
+
+
+        // CAPTURE DU MOUVEMENT
 
         window.addEventListener("pointermove", (event) => {
 
@@ -250,6 +299,13 @@
             const x = event.clientX;
             const y = event.clientY;
             const now = performance.now();
+
+            if (y <= header.getBoundingClientRect().bottom) {
+                hideCursorLight();
+                return;
+            }
+
+            document.body.classList.add("light-active");
 
             mouse = { x, y };
 
@@ -287,10 +343,9 @@
 
         });
 
-        function hideCursorLight() {
-            mouse = null;
-            previous = null;
-        }
+        header.addEventListener(
+            "pointerenter", hideCursorLight
+        );
 
         document.documentElement.addEventListener(
             "pointerleave", hideCursorLight
@@ -299,7 +354,7 @@
         window.addEventListener("blur", hideCursorLight);
 
 
-        // DESSIN ET DISPARITION PROGRESSIVE
+        // DESSIN DU HALO
 
         function drawLight(x, y, alpha) {
 
@@ -315,6 +370,9 @@
 
         }
 
+
+        // ANIMATION ET DISPARITION PROGRESSIVE
+
         function animate(now) {
 
             ctx.clearRect(
@@ -327,28 +385,43 @@
                 point => now - point.time < duration
             );
 
-            // Évite l'accumulation excessive de blanc.
+            ctx.save();
+
+            // Aucune lumière sur la barre de navigation.
+
+            const navBottom =
+                header.getBoundingClientRect().bottom;
+
+            ctx.beginPath();
+
+            ctx.rect(
+                0,
+                navBottom,
+                window.innerWidth,
+                Math.max(0, window.innerHeight - navBottom)
+            );
+
+            ctx.clip();
+
             ctx.globalCompositeOperation = "lighten";
 
             for (const point of points) {
 
                 const age = Math.max(0, now - point.time);
                 const life = 1 - age / duration;
-                const alpha = opacity * Math.pow(life, 1.8);
+                const alpha = Math.pow(life, 1.8);
 
                 drawLight(point.x, point.y, alpha);
 
             }
 
-            // Le curseur reste lumineux à l'arrêt.
             if (mouse) {
 
-                drawLight(mouse.x, mouse.y, opacity);
+                drawLight(mouse.x, mouse.y, 1);
 
             }
 
-            ctx.globalAlpha = 1;
-            ctx.globalCompositeOperation = "source-over";
+            ctx.restore();
 
             requestAnimationFrame(animate);
 
