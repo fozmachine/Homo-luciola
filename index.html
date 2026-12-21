@@ -9,7 +9,8 @@
     <style>
 
         :root {
-            --gold: #D4AF37;
+            --gold: #D6B341;
+            --nav-bottom: 43px;
         }
 
         body {
@@ -31,13 +32,27 @@
         }
 
 
+        /* VOILE BLANC SUR LA VIDÉO */
+
+        #video-veil {
+            position: fixed;
+            top: var(--nav-bottom);
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.10);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+
         /* TITRE PRINCIPAL HOMO-LUCIOLA */
 
         #wordmark {
             position: fixed;
             left: 25%;
             top: 50%;
-            width: 20%;
+            width: 25%;
             height: auto;
             transform: translate(-50%, -50%);
             pointer-events: none;
@@ -58,9 +73,11 @@
         }
 
         @media (hover: hover) and (pointer: fine) {
+
             body.light-active {
                 cursor: none;
             }
+
         }
 
 
@@ -176,7 +193,7 @@
 
             #wordmark {
                 left: 50%;
-                width: 40%;
+                width: 50%;
             }
 
         }
@@ -196,10 +213,15 @@
     </video>
 
 
-    <!-- TITRE PRINCIPAL OR ET GRIS CLAIR -->
+    <!-- VOILE BLANC -->
+
+    <div id="video-veil" aria-hidden="true"></div>
+
+
+    <!-- TITRE PRINCIPAL OR ET GRIS V2 -->
 
     <img id="wordmark"
-         src="homo-luciola-wordmark-gold-grey.svg"
+         src="homo-luciola-wordmark-gold-grey-v2.svg"
          alt="Homo-Luciola">
 
 
@@ -261,13 +283,40 @@
         const header = document.getElementById("navigation-bar");
 
         const duration = 2000;
-        const diameter = 100;
-        const spacing = 24;
+        const diameter = 150;
+        const spacing = 8;
 
         let particles = [];
         let mouse = null;
         let previous = null;
         let remainingDistance = 0;
+        let navBottom = 43;
+
+
+        // AJUSTEMENT DE LA ZONE DE NAVIGATION
+
+        function updateNavigationHeight() {
+
+            navBottom = header.getBoundingClientRect().bottom;
+
+            document.documentElement.style.setProperty(
+                "--nav-bottom",
+                navBottom + "px"
+            );
+
+        }
+
+        updateNavigationHeight();
+
+        if (typeof ResizeObserver !== "undefined") {
+
+            const observer = new ResizeObserver(
+                updateNavigationHeight
+            );
+
+            observer.observe(header);
+
+        }
 
 
         // ADAPTATION DU CANVAS À L'ÉCRAN
@@ -281,6 +330,8 @@
 
             ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
+            updateNavigationHeight();
+
         }
 
         resizeCanvas();
@@ -288,7 +339,7 @@
         window.addEventListener("resize", resizeCanvas);
 
 
-        // CRÉATION D'UN HALO TRÈS DIFFUS
+        // CRÉATION DU HALO PRINCIPAL
 
         const glow = document.createElement("canvas");
 
@@ -302,11 +353,12 @@
             128, 128, 128
         );
 
-        gradient.addColorStop(0, "rgba(255,255,255,0.80)");
-        gradient.addColorStop(0.12, "rgba(255,255,255,0.55)");
-        gradient.addColorStop(0.30, "rgba(255,255,255,0.25)");
-        gradient.addColorStop(0.55, "rgba(255,255,255,0.09)");
-        gradient.addColorStop(0.80, "rgba(255,255,255,0.015)");
+        gradient.addColorStop(0, "rgba(255,255,255,1)");
+        gradient.addColorStop(0.15, "rgba(255,255,255,0.90)");
+        gradient.addColorStop(0.35, "rgba(255,255,255,0.65)");
+        gradient.addColorStop(0.55, "rgba(255,255,255,0.35)");
+        gradient.addColorStop(0.75, "rgba(255,255,255,0.12)");
+        gradient.addColorStop(0.90, "rgba(255,255,255,0.025)");
         gradient.addColorStop(1, "rgba(255,255,255,0)");
 
         glowCtx.fillStyle = gradient;
@@ -318,7 +370,7 @@
         function createParticle(x, y, time) {
 
             const angle = Math.random() * Math.PI * 2;
-            const offset = Math.random() * 22;
+            const offset = Math.sqrt(Math.random()) * 42;
 
             particles.push({
 
@@ -327,32 +379,33 @@
 
                 time: time,
 
-                size: 18 + Math.random() * 52,
+                size: 25 + Math.random() * 65,
 
-                intensity: 0.18 + Math.random() * 0.37,
+                intensity: 0.30 + Math.random() * 0.45,
 
-                driftX: (Math.random() - 0.5) * 8,
-                driftY: (Math.random() - 0.5) * 8
+                driftX: (Math.random() - 0.5) * 16,
+                driftY: (Math.random() - 0.5) * 16
 
             });
 
-            // Quelques grains plus petits et brillants.
+
+            // GRAINS LUMINEUX PLUS PETITS
 
             if (Math.random() < 0.40) {
 
                 particles.push({
 
-                    x: x + (Math.random() - 0.5) * 55,
-                    y: y + (Math.random() - 0.5) * 55,
+                    x: x + (Math.random() - 0.5) * 85,
+                    y: y + (Math.random() - 0.5) * 85,
 
                     time: time,
 
-                    size: 3 + Math.random() * 7,
+                    size: 5 + Math.random() * 12,
 
-                    intensity: 0.35 + Math.random() * 0.45,
+                    intensity: 0.65 + Math.random() * 0.35,
 
-                    driftX: (Math.random() - 0.5) * 12,
-                    driftY: (Math.random() - 0.5) * 12
+                    driftX: (Math.random() - 0.5) * 18,
+                    driftY: (Math.random() - 0.5) * 18
 
                 });
 
@@ -384,7 +437,7 @@
             const y = event.clientY;
             const now = performance.now();
 
-            if (y <= header.getBoundingClientRect().bottom) {
+            if (y <= navBottom) {
 
                 hideCursorLight();
                 return;
@@ -434,9 +487,9 @@
 
             previous = { x, y };
 
-            if (particles.length > 600) {
+            if (particles.length > 1800) {
 
-                particles = particles.slice(-600);
+                particles = particles.slice(-1800);
 
             }
 
@@ -497,9 +550,6 @@
 
             // EXCLUSION DE LA BARRE DE NAVIGATION
 
-            const navBottom =
-                header.getBoundingClientRect().bottom;
-
             ctx.beginPath();
 
             ctx.rect(
@@ -517,7 +567,7 @@
             ctx.globalCompositeOperation = "source-over";
 
 
-            // PARTICULES DIFFUSES ET ESPACÉES
+            // PARTICULES DIFFUSES ET GRANULEUSES
 
             for (const particle of particles) {
 
@@ -527,7 +577,7 @@
                 const life = 1 - progress;
 
                 const alpha =
-                    particle.intensity * Math.pow(life, 1.7);
+                    particle.intensity * Math.pow(life, 1.4);
 
                 const size =
                     particle.size * (1 + progress * 0.45);
@@ -558,7 +608,7 @@
 
                     diameter,
 
-                    0.85
+                    1
 
                 );
 
