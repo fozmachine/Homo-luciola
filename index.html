@@ -7,6 +7,7 @@
     <title>Homo-Luciola</title>
 
     <style>
+
         :root {
             --gold: #D4AF37;
         }
@@ -17,6 +18,9 @@
             font-family: Arial, sans-serif;
         }
 
+
+        /* VIDÉO DE FOND */
+
         #background-video {
             position: fixed;
             inset: 0;
@@ -26,18 +30,20 @@
             z-index: 0;
         }
 
+
         /* TITRE PRINCIPAL HOMO-LUCIOLA */
 
         #wordmark {
             position: fixed;
-            left: 5%;
+            left: 25%;
             top: 50%;
-            width: 40%;
+            width: 20%;
             height: auto;
-            transform: translateY(-50%);
+            transform: translate(-50%, -50%);
             pointer-events: none;
             z-index: 5;
         }
+
 
         /* TRACE LUMINEUSE */
 
@@ -47,7 +53,7 @@
             width: 100%;
             height: 100%;
             pointer-events: none;
-            opacity: 0.50;
+            opacity: 0.40;
             z-index: 20;
         }
 
@@ -56,6 +62,7 @@
                 cursor: none;
             }
         }
+
 
         /* BARRE DE NAVIGATION */
 
@@ -124,7 +131,11 @@
             opacity: 0.5;
         }
 
+
+        /* ADAPTATION AUX PETITS ÉCRANS */
+
         @media (max-width: 1100px) {
+
             .navigation {
                 padding: 0 3%;
                 gap: 10px;
@@ -133,9 +144,11 @@
             nav {
                 gap: 15px;
             }
+
         }
 
         @media (max-width: 700px) {
+
             .navigation {
                 height: auto;
                 min-height: 43px;
@@ -162,14 +175,17 @@
             }
 
             #wordmark {
-                left: 10%;
-                width: 80%;
+                left: 50%;
+                width: 40%;
             }
+
         }
+
     </style>
 </head>
 
 <body>
+
 
     <!-- VIDÉO DE FOND -->
 
@@ -179,28 +195,35 @@
            src="_Boucleflash_lucio_Fonk.mov">
     </video>
 
-    <!-- TITRE VECTORIEL PRINCIPAL -->
+
+    <!-- TITRE PRINCIPAL OR ET GRIS CLAIR -->
 
     <img id="wordmark"
-         src="homo-luciola-wordmark.svg"
+         src="homo-luciola-wordmark-gold-grey.svg"
          alt="Homo-Luciola">
+
 
     <!-- INTERACTIVITÉ LUMINEUSE -->
 
     <canvas id="light-trail" aria-hidden="true"></canvas>
 
-    <!-- NAVIGATION -->
+
+    <!-- BARRE DE NAVIGATION -->
 
     <header id="navigation-bar">
+
         <div class="navigation">
 
             <div class="logo-container"
                  role="img"
                  aria-label="Homo-Luciola">
+
                 <div class="logo"></div>
+
             </div>
 
             <nav>
+
                 <a href="#presentation">Présentation</a>
                 <a href="#spectacle">Le spectacle</a>
                 <a href="#equipe">Équipe</a>
@@ -208,12 +231,16 @@
                 <a href="#dates">Dates</a>
                 <a href="#diffusion">Diffusion</a>
                 <a href="#contact">Contact</a>
+
             </nav>
 
         </div>
+
     </header>
 
+
     <script>
+
 
         // VITESSE DE LA VIDÉO
 
@@ -234,21 +261,26 @@
         const header = document.getElementById("navigation-bar");
 
         const duration = 2000;
-        const diameter = 50;
-        const spacing = 5;
+        const diameter = 100;
+        const spacing = 24;
 
-        let points = [];
+        let particles = [];
         let mouse = null;
         let previous = null;
+        let remainingDistance = 0;
 
+
+        // ADAPTATION DU CANVAS À L'ÉCRAN
 
         function resizeCanvas() {
+
             const ratio = window.devicePixelRatio || 1;
 
             canvas.width = window.innerWidth * ratio;
             canvas.height = window.innerHeight * ratio;
 
             ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
         }
 
         resizeCanvas();
@@ -256,41 +288,93 @@
         window.addEventListener("resize", resizeCanvas);
 
 
-        // CRÉATION DU HALO DIFFUS
+        // CRÉATION D'UN HALO TRÈS DIFFUS
 
         const glow = document.createElement("canvas");
 
-        glow.width = 200;
-        glow.height = 200;
+        glow.width = 256;
+        glow.height = 256;
 
         const glowCtx = glow.getContext("2d");
 
         const gradient = glowCtx.createRadialGradient(
-            100, 100, 0,
-            100, 100, 100
+            128, 128, 0,
+            128, 128, 128
         );
 
-        gradient.addColorStop(0, "rgba(255,255,255,1)");
-        gradient.addColorStop(0.15, "rgba(255,255,255,0.80)");
-        gradient.addColorStop(0.35, "rgba(255,255,255,0.45)");
-        gradient.addColorStop(0.60, "rgba(255,255,255,0.15)");
-        gradient.addColorStop(0.85, "rgba(255,255,255,0.02)");
+        gradient.addColorStop(0, "rgba(255,255,255,0.80)");
+        gradient.addColorStop(0.12, "rgba(255,255,255,0.55)");
+        gradient.addColorStop(0.30, "rgba(255,255,255,0.25)");
+        gradient.addColorStop(0.55, "rgba(255,255,255,0.09)");
+        gradient.addColorStop(0.80, "rgba(255,255,255,0.015)");
         gradient.addColorStop(1, "rgba(255,255,255,0)");
 
         glowCtx.fillStyle = gradient;
-        glowCtx.fillRect(0, 0, 200, 200);
+        glowCtx.fillRect(0, 0, 256, 256);
+
+
+        // CRÉATION DES PARTICULES GRANULEUSES
+
+        function createParticle(x, y, time) {
+
+            const angle = Math.random() * Math.PI * 2;
+            const offset = Math.random() * 22;
+
+            particles.push({
+
+                x: x + Math.cos(angle) * offset,
+                y: y + Math.sin(angle) * offset,
+
+                time: time,
+
+                size: 18 + Math.random() * 52,
+
+                intensity: 0.18 + Math.random() * 0.37,
+
+                driftX: (Math.random() - 0.5) * 8,
+                driftY: (Math.random() - 0.5) * 8
+
+            });
+
+            // Quelques grains plus petits et brillants.
+
+            if (Math.random() < 0.40) {
+
+                particles.push({
+
+                    x: x + (Math.random() - 0.5) * 55,
+                    y: y + (Math.random() - 0.5) * 55,
+
+                    time: time,
+
+                    size: 3 + Math.random() * 7,
+
+                    intensity: 0.35 + Math.random() * 0.45,
+
+                    driftX: (Math.random() - 0.5) * 12,
+                    driftY: (Math.random() - 0.5) * 12
+
+                });
+
+            }
+
+        }
 
 
         // RETOUR AU CURSEUR CLASSIQUE
 
         function hideCursorLight() {
+
             mouse = null;
             previous = null;
+            remainingDistance = 0;
+
             document.body.classList.remove("light-active");
+
         }
 
 
-        // CAPTURE DU MOUVEMENT
+        // CAPTURE DU MOUVEMENT DE LA SOURIS
 
         window.addEventListener("pointermove", (event) => {
 
@@ -301,8 +385,10 @@
             const now = performance.now();
 
             if (y <= header.getBoundingClientRect().bottom) {
+
                 hideCursorLight();
                 return;
+
             }
 
             document.body.classList.add("light-active");
@@ -315,33 +401,47 @@
                 const dy = y - previous.y;
                 const distance = Math.hypot(dx, dy);
 
-                const steps = Math.max(
-                    1, Math.ceil(distance / spacing)
-                );
+                if (distance > 0) {
 
-                for (let i = 1; i <= steps; i++) {
+                    let position = spacing - remainingDistance;
 
-                    points.push({
-                        x: previous.x + dx * i / steps,
-                        y: previous.y + dy * i / steps,
-                        time: now
-                    });
+                    while (position <= distance) {
+
+                        const ratio = position / distance;
+
+                        createParticle(
+
+                            previous.x + dx * ratio,
+                            previous.y + dy * ratio,
+                            now
+
+                        );
+
+                        position += spacing;
+
+                    }
+
+                    remainingDistance =
+                        (remainingDistance + distance) % spacing;
 
                 }
 
             } else {
 
-                points.push({ x, y, time: now });
+                createParticle(x, y, now);
 
             }
 
             previous = { x, y };
 
-            if (points.length > 2500) {
-                points = points.slice(-2500);
+            if (particles.length > 600) {
+
+                particles = particles.slice(-600);
+
             }
 
         });
+
 
         header.addEventListener(
             "pointerenter", hideCursorLight
@@ -354,40 +454,48 @@
         window.addEventListener("blur", hideCursorLight);
 
 
-        // DESSIN DU HALO
+        // DESSIN DES HALOS
 
-        function drawLight(x, y, alpha) {
+        function drawLight(x, y, size, alpha) {
 
             ctx.globalAlpha = alpha;
 
             ctx.drawImage(
+
                 glow,
-                x - diameter / 2,
-                y - diameter / 2,
-                diameter,
-                diameter
+
+                x - size / 2,
+                y - size / 2,
+
+                size,
+                size
+
             );
 
         }
 
 
-        // ANIMATION ET DISPARITION PROGRESSIVE
+        // ANIMATION DE LA POUSSIÈRE LUMINEUSE
 
         function animate(now) {
 
             ctx.clearRect(
+
                 0, 0,
+
                 window.innerWidth,
                 window.innerHeight
+
             );
 
-            points = points.filter(
-                point => now - point.time < duration
+            particles = particles.filter(
+                particle => now - particle.time < duration
             );
 
             ctx.save();
 
-            // Aucune lumière sur la barre de navigation.
+
+            // EXCLUSION DE LA BARRE DE NAVIGATION
 
             const navBottom =
                 header.getBoundingClientRect().bottom;
@@ -395,29 +503,64 @@
             ctx.beginPath();
 
             ctx.rect(
+
                 0,
                 navBottom,
+
                 window.innerWidth,
                 Math.max(0, window.innerHeight - navBottom)
+
             );
 
             ctx.clip();
 
-            ctx.globalCompositeOperation = "lighten";
+            ctx.globalCompositeOperation = "source-over";
 
-            for (const point of points) {
 
-                const age = Math.max(0, now - point.time);
-                const life = 1 - age / duration;
-                const alpha = Math.pow(life, 1.8);
+            // PARTICULES DIFFUSES ET ESPACÉES
 
-                drawLight(point.x, point.y, alpha);
+            for (const particle of particles) {
+
+                const age = Math.max(0, now - particle.time);
+
+                const progress = age / duration;
+                const life = 1 - progress;
+
+                const alpha =
+                    particle.intensity * Math.pow(life, 1.7);
+
+                const size =
+                    particle.size * (1 + progress * 0.45);
+
+                drawLight(
+
+                    particle.x + particle.driftX * progress,
+
+                    particle.y + particle.driftY * progress,
+
+                    size,
+
+                    alpha
+
+                );
 
             }
 
+
+            // HALO PRINCIPAL AUTOUR DU CURSEUR
+
             if (mouse) {
 
-                drawLight(mouse.x, mouse.y, 1);
+                drawLight(
+
+                    mouse.x,
+                    mouse.y,
+
+                    diameter,
+
+                    0.85
+
+                );
 
             }
 
@@ -429,13 +572,8 @@
 
         requestAnimationFrame(animate);
 
+
     </script>
 
 </body>
 </html>
-
-
-
-
-
-
