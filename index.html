@@ -17,6 +17,12 @@
             font-family: Arial, sans-serif;
         }
 
+        @media (hover: hover) and (pointer: fine) {
+            body, a {
+                cursor: none;
+            }
+        }
+
         #background-video {
             position: fixed;
             inset: 0;
@@ -26,12 +32,21 @@
             z-index: 0;
         }
 
+        #light-trail {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 20;
+        }
+
         header {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
-            background: rgba(0, 0, 0, 0.65);
+            background: rgba(0, 0, 0, 0.40);
             z-index: 10;
         }
 
@@ -41,7 +56,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 30px;
+            gap: 20px;
         }
 
         .logo-container {
@@ -72,7 +87,7 @@
             display: flex;
             align-items: center;
             justify-content: flex-end;
-            gap: 35px;
+            gap: 25px;
             margin-left: auto;
         }
 
@@ -81,6 +96,7 @@
             text-decoration: none;
             font-size: 13px;
             letter-spacing: 1px;
+            white-space: nowrap;
             transition: opacity 0.3s;
         }
 
@@ -88,10 +104,22 @@
             opacity: 0.5;
         }
 
-        @media (max-width: 700px) {
+        @media (max-width: 1100px) {
             .navigation {
                 padding: 0 3%;
                 gap: 10px;
+            }
+
+            nav {
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .navigation {
+                height: auto;
+                min-height: 43px;
+                padding: 5px 3%;
             }
 
             .logo-container {
@@ -104,7 +132,8 @@
             }
 
             nav {
-                gap: 12px;
+                gap: 8px 12px;
+                flex-wrap: wrap;
             }
 
             nav a {
@@ -123,6 +152,8 @@
            src="_Boucleflash_lucio_Fonk.mov">
     </video>
 
+    <canvas id="light-trail" aria-hidden="true"></canvas>
+
     <header>
         <div class="navigation">
 
@@ -134,8 +165,11 @@
 
             <nav>
                 <a href="#presentation">Présentation</a>
+                <a href="#spectacle">Le spectacle</a>
                 <a href="#equipe">Équipe</a>
-                <a href="#date">Date</a>
+                <a href="#medias">Médias</a>
+                <a href="#dates">Dates</a>
+                <a href="#diffusion">Diffusion</a>
                 <a href="#contact">Contact</a>
             </nav>
 
@@ -143,6 +177,8 @@
     </header>
 
     <script>
+        // VITESSE DE LA VIDÉO
+
         const video = document.getElementById("background-video");
 
         video.defaultPlaybackRate = 0.20;
@@ -151,10 +187,180 @@
         video.addEventListener("loadedmetadata", () => {
             video.playbackRate = 0.20;
         });
+
+
+        // TRACE LUMINEUSE INTERACTIVE
+
+        const canvas = document.getElementById("light-trail");
+        const ctx = canvas.getContext("2d");
+
+        const duration = 3000;
+        const diameter = 35;
+        const opacity = 0.70;
+        const spacing = 5;
+
+        let points = [];
+        let mouse = null;
+        let previous = null;
+
+        function resizeCanvas() {
+            const ratio = window.devicePixelRatio || 1;
+
+            canvas.width = window.innerWidth * ratio;
+            canvas.height = window.innerHeight * ratio;
+
+            ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        }
+
+        resizeCanvas();
+
+        window.addEventListener("resize", resizeCanvas);
+
+
+        // CRÉATION DU POINT LUMINEUX DIFFUS
+
+        const glow = document.createElement("canvas");
+
+        glow.width = 140;
+        glow.height = 140;
+
+        const glowCtx = glow.getContext("2d");
+
+        const gradient = glowCtx.createRadialGradient(
+            70, 70, 0,
+            70, 70, 70
+        );
+
+        gradient.addColorStop(0, "rgba(255,255,255,1)");
+        gradient.addColorStop(0.25, "rgba(255,255,255,0.85)");
+        gradient.addColorStop(0.60, "rgba(255,255,255,0.35)");
+        gradient.addColorStop(0.86, "rgba(255,255,255,0.08)");
+        gradient.addColorStop(1, "rgba(255,255,255,0)");
+
+        glowCtx.fillStyle = gradient;
+        glowCtx.fillRect(0, 0, 140, 140);
+
+
+        // CAPTURE DU MOUVEMENT DE LA SOURIS
+
+        window.addEventListener("pointermove", (event) => {
+
+            if (event.pointerType !== "mouse") return;
+
+            const x = event.clientX;
+            const y = event.clientY;
+            const now = performance.now();
+
+            mouse = { x, y };
+
+            if (previous) {
+
+                const dx = x - previous.x;
+                const dy = y - previous.y;
+                const distance = Math.hypot(dx, dy);
+
+                const steps = Math.max(
+                    1, Math.ceil(distance / spacing)
+                );
+
+                for (let i = 1; i <= steps; i++) {
+
+                    points.push({
+                        x: previous.x + dx * i / steps,
+                        y: previous.y + dy * i / steps,
+                        time: now
+                    });
+
+                }
+
+            } else {
+
+                points.push({ x, y, time: now });
+
+            }
+
+            previous = { x, y };
+
+            if (points.length > 2500) {
+                points = points.slice(-2500);
+            }
+
+        });
+
+        function hideCursorLight() {
+            mouse = null;
+            previous = null;
+        }
+
+        document.documentElement.addEventListener(
+            "pointerleave", hideCursorLight
+        );
+
+        window.addEventListener("blur", hideCursorLight);
+
+
+        // DESSIN ET DISPARITION PROGRESSIVE
+
+        function drawLight(x, y, alpha) {
+
+            ctx.globalAlpha = alpha;
+
+            ctx.drawImage(
+                glow,
+                x - diameter / 2,
+                y - diameter / 2,
+                diameter,
+                diameter
+            );
+
+        }
+
+        function animate(now) {
+
+            ctx.clearRect(
+                0, 0,
+                window.innerWidth,
+                window.innerHeight
+            );
+
+            points = points.filter(
+                point => now - point.time < duration
+            );
+
+            // Évite l'accumulation excessive de blanc.
+            ctx.globalCompositeOperation = "lighten";
+
+            for (const point of points) {
+
+                const age = Math.max(0, now - point.time);
+                const life = 1 - age / duration;
+                const alpha = opacity * Math.pow(life, 1.8);
+
+                drawLight(point.x, point.y, alpha);
+
+            }
+
+            // Le curseur reste lumineux à l'arrêt.
+            if (mouse) {
+
+                drawLight(mouse.x, mouse.y, opacity);
+
+            }
+
+            ctx.globalAlpha = 1;
+            ctx.globalCompositeOperation = "source-over";
+
+            requestAnimationFrame(animate);
+
+        }
+
+        requestAnimationFrame(animate);
+
     </script>
 
 </body>
 </html>
+
 
 
 
