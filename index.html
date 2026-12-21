@@ -2,628 +2,725 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Homo-Luciola</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Homo-Luciola</title>
 
-    <style>
+<style>
+    :root {
+        --gold: #E6C869;
+        --ivory: #F1EDDE;
+        --nav-bottom: 43px;
+    }
 
-        :root {
-            --gold: #D6B341;
-            --nav-bottom: 43px;
+    body {
+        margin: 0;
+        background: black;
+        font-family: Arial, sans-serif;
+    }
+
+    /* VIDÉO DE FOND */
+
+    #background-video {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 0;
+    }
+
+    /* VOILE BLANC À 10 % */
+
+    #video-veil {
+        position: fixed;
+        top: var(--nav-bottom);
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255,255,255,0.10);
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    /* TITRE PRINCIPAL */
+
+    #title-group {
+        position: fixed;
+        left: 25%;
+        top: 75%;
+        width: 25%;
+        transform: translate(-50%, -50%);
+        z-index: 5;
+    }
+
+    #wordmark {
+        display: block;
+        width: 100%;
+        height: auto;
+        pointer-events: none;
+    }
+
+    /* BOUTON BANDE-ANNONCE */
+
+    #trailer-button {
+        position: absolute;
+        bottom: calc(100% + 22px);
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 8px 18px;
+        border: 1px solid var(--gold);
+        background: rgba(0,0,0,0.35);
+        color: var(--ivory);
+        font-family: inherit;
+        font-size: 12px;
+        letter-spacing: 1.5px;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background 0.3s, box-shadow 0.3s;
+    }
+
+    #trailer-button:hover {
+        background: rgba(0,0,0,0.70);
+        box-shadow: 0 0 18px rgba(230,200,105,0.35);
+    }
+
+    .play-icon {
+        color: var(--gold);
+        margin-right: 8px;
+    }
+
+    /* TRACE LUMINEUSE */
+
+    #light-trail {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        opacity: 0.40;
+        z-index: 20;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        body.light-active {
+            cursor: none;
         }
+    }
 
-        body {
-            margin: 0;
-            background: black;
-            font-family: Arial, sans-serif;
-        }
+    /* BARRE DE NAVIGATION */
 
+    header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background: rgba(0,0,0,0.40);
+        z-index: 30;
+        cursor: default;
+    }
 
-        /* VIDÉO DE FOND */
+    .navigation {
+        height: 43px;
+        padding: 0 5% 0 20%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
 
-        #background-video {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            z-index: 0;
-        }
+    .logo-container {
+        position: relative;
+        width: 130px;
+        height: 43px;
+        flex-shrink: 0;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
 
+    .logo {
+        position: absolute;
+        width: 73px;
+        height: 73px;
+        background: var(--gold);
+        mask-image: url("_Logo_holu.png");
+        mask-mode: luminance;
+        mask-size: contain;
+        mask-position: center;
+        mask-repeat: no-repeat;
+        transform: rotate(-90deg);
+    }
 
-        /* VOILE BLANC SUR LA VIDÉO */
+    nav {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 25px;
+        margin-left: auto;
+    }
 
-        #video-veil {
-            position: fixed;
-            top: var(--nav-bottom);
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(255, 255, 255, 0.10);
-            pointer-events: none;
-            z-index: 1;
-        }
+    nav a {
+        color: var(--gold);
+        text-decoration: none;
+        font-size: 13px;
+        letter-spacing: 1px;
+        white-space: nowrap;
+        transition: opacity 0.3s;
+        cursor: default;
+    }
 
+    nav a:hover {
+        opacity: 0.5;
+    }
 
-        /* TITRE PRINCIPAL HOMO-LUCIOLA */
+    /* FENÊTRE POP-UP VIDÉO */
 
-        #wordmark {
-            position: fixed;
-            left: 25%;
-            top: 50%;
-            width: 25%;
-            height: auto;
-            transform: translate(-50%, -50%);
-            pointer-events: none;
-            z-index: 5;
-        }
+    #trailer-modal {
+        box-sizing: border-box;
+        width: min(85vw, 1100px);
+        max-width: 94vw;
+        max-height: 90vh;
+        padding: 0;
+        background: black;
+        border: 1px solid var(--gold);
+        color: var(--ivory);
+        box-shadow: 0 0 40px rgba(0,0,0,0.8);
+        cursor: default;
+    }
 
+    #trailer-modal::backdrop {
+        background: rgba(0,0,0,0.85);
+    }
 
-        /* TRACE LUMINEUSE */
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 20px;
+        border-bottom: 1px solid rgba(230,200,105,0.35);
+    }
 
-        #light-trail {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            opacity: 0.40;
-            z-index: 20;
-        }
+    .modal-title {
+        margin: 0;
+        color: var(--ivory);
+        font-size: 13px;
+        font-weight: normal;
+        letter-spacing: 2px;
+    }
 
-        @media (hover: hover) and (pointer: fine) {
+    #close-trailer {
+        background: transparent;
+        border: none;
+        color: var(--gold);
+        font-size: 28px;
+        line-height: 1;
+        cursor: pointer;
+    }
 
-            body.light-active {
-                cursor: none;
-            }
+    .video-container {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        background: black;
+    }
 
-        }
+    .video-container iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
 
+    /* ADAPTATION AUX PETITS ÉCRANS */
 
-        /* BARRE DE NAVIGATION */
-
-        header {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            background: rgba(0, 0, 0, 0.40);
-            z-index: 30;
-            cursor: default;
-        }
-
+    @media (max-width: 1100px) {
         .navigation {
-            height: 43px;
-            padding: 0 5% 0 20%;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-        }
-
-        .logo-container {
-            position: relative;
-            width: 130px;
-            height: 43px;
-            flex-shrink: 0;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .logo {
-            position: absolute;
-            width: 73px;
-            height: 73px;
-            background: var(--gold);
-            mask-image: url("_Logo_holu.png");
-            mask-mode: luminance;
-            mask-size: contain;
-            mask-position: center;
-            mask-repeat: no-repeat;
-            transform: rotate(-90deg);
+            padding: 0 3%;
+            gap: 10px;
         }
 
         nav {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 25px;
-            margin-left: auto;
+            gap: 15px;
+        }
+    }
+
+    @media (max-width: 700px) {
+        .navigation {
+            height: auto;
+            min-height: 43px;
+            padding: 5px 3%;
+        }
+
+        .logo-container {
+            width: 65px;
+        }
+
+        .logo {
+            width: 43px;
+            height: 43px;
+        }
+
+        nav {
+            gap: 8px 12px;
+            flex-wrap: wrap;
         }
 
         nav a {
-            color: var(--gold);
-            text-decoration: none;
-            font-size: 13px;
-            letter-spacing: 1px;
-            white-space: nowrap;
-            transition: opacity 0.3s;
-            cursor: default;
+            font-size: 10px;
+            letter-spacing: 0;
         }
 
-        nav a:hover {
-            opacity: 0.5;
+        #title-group {
+            left: 50%;
+            top: 75%;
+            width: 50%;
         }
 
-
-        /* ADAPTATION AUX PETITS ÉCRANS */
-
-        @media (max-width: 1100px) {
-
-            .navigation {
-                padding: 0 3%;
-                gap: 10px;
-            }
-
-            nav {
-                gap: 15px;
-            }
-
+        #trailer-button {
+            font-size: 10px;
+            padding: 7px 12px;
         }
 
-        @media (max-width: 700px) {
-
-            .navigation {
-                height: auto;
-                min-height: 43px;
-                padding: 5px 3%;
-            }
-
-            .logo-container {
-                width: 65px;
-            }
-
-            .logo {
-                width: 43px;
-                height: 43px;
-            }
-
-            nav {
-                gap: 8px 12px;
-                flex-wrap: wrap;
-            }
-
-            nav a {
-                font-size: 10px;
-                letter-spacing: 0;
-            }
-
-            #wordmark {
-                left: 50%;
-                width: 50%;
-            }
-
+        #trailer-modal {
+            width: 94vw;
         }
-
-    </style>
+    }
+</style>
 </head>
 
 <body>
 
+<!-- VIDÉO DE FOND -->
 
-    <!-- VIDÉO DE FOND -->
+<video id="background-video"
+       autoplay muted loop playsinline
+       preload="auto"
+       src="_Boucleflash_lucio_Fonk.mov">
+</video>
 
-    <video id="background-video"
-           autoplay muted loop playsinline
-           preload="auto"
-           src="_Boucleflash_lucio_Fonk.mov">
-    </video>
+<!-- VOILE BLANC -->
 
+<div id="video-veil" aria-hidden="true"></div>
 
-    <!-- VOILE BLANC -->
+<!-- TITRE ET BANDE-ANNONCE -->
 
-    <div id="video-veil" aria-hidden="true"></div>
+<div id="title-group">
 
-
-    <!-- TITRE PRINCIPAL OR ET GRIS V2 -->
+    <button id="trailer-button" type="button">
+        <span class="play-icon" aria-hidden="true">▶</span>
+        Bande-annonce
+    </button>
 
     <img id="wordmark"
-         src="homo-luciola-wordmark-gold-grey-v2.svg"
+         src="homo-luciola-wordmark-gold-ivory-v3.svg"
          alt="Homo-Luciola">
 
+</div>
 
-    <!-- INTERACTIVITÉ LUMINEUSE -->
+<!-- TRACE LUMINEUSE -->
 
-    <canvas id="light-trail" aria-hidden="true"></canvas>
+<canvas id="light-trail" aria-hidden="true"></canvas>
 
+<!-- BARRE DE NAVIGATION -->
 
-    <!-- BARRE DE NAVIGATION -->
+<header id="navigation-bar">
+    <div class="navigation">
 
-    <header id="navigation-bar">
-
-        <div class="navigation">
-
-            <div class="logo-container"
-                 role="img"
-                 aria-label="Homo-Luciola">
-
-                <div class="logo"></div>
-
-            </div>
-
-            <nav>
-
-                <a href="#presentation">Présentation</a>
-                <a href="#spectacle">Le spectacle</a>
-                <a href="#equipe">Équipe</a>
-                <a href="#medias">Médias</a>
-                <a href="#dates">Dates</a>
-                <a href="#diffusion">Diffusion</a>
-                <a href="#contact">Contact</a>
-
-            </nav>
-
+        <div class="logo-container"
+             role="img"
+             aria-label="Homo-Luciola">
+            <div class="logo"></div>
         </div>
 
-    </header>
+        <nav>
+            <a href="#presentation">Présentation</a>
+            <a href="#spectacle">Le spectacle</a>
+            <a href="#equipe">Équipe</a>
+            <a href="#medias">Médias</a>
+            <a href="#dates">Dates</a>
+            <a href="#diffusion">Diffusion</a>
+            <a href="#contact">Contact</a>
+        </nav>
 
+    </div>
+</header>
 
-    <script>
+<!-- FENÊTRE BANDE-ANNONCE -->
 
+<dialog id="trailer-modal"
+        aria-labelledby="trailer-title">
 
-        // VITESSE DE LA VIDÉO
+    <div class="modal-header">
 
-        const video = document.getElementById("background-video");
+        <h2 class="modal-title" id="trailer-title">
+            HOMO-LUCIOLA — Bande-annonce
+        </h2>
 
-        video.defaultPlaybackRate = 0.20;
+        <button id="close-trailer"
+                type="button"
+                aria-label="Fermer la bande-annonce">
+            ×
+        </button>
+
+    </div>
+
+    <div class="video-container">
+        <iframe id="trailer-player"
+                title="Homo-Luciola — Bande-annonce"
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+        </iframe>
+    </div>
+
+</dialog>
+
+<script>
+
+    /* VITESSE DE LA VIDÉO */
+
+    const video = document.getElementById("background-video");
+
+    video.defaultPlaybackRate = 0.20;
+    video.playbackRate = 0.20;
+
+    video.addEventListener("loadedmetadata", () => {
         video.playbackRate = 0.20;
+    });
 
-        video.addEventListener("loadedmetadata", () => {
-            video.playbackRate = 0.20;
-        });
+    /* PARAMÈTRES LUMINEUX */
 
+    const canvas = document.getElementById("light-trail");
+    const ctx = canvas.getContext("2d");
+    const header = document.getElementById("navigation-bar");
 
-        // PARAMÈTRES DE LA TRACE LUMINEUSE
+    const duration = 2000;
+    const diameter = 150;
+    const particleSize = 45;
+    const spacing = 4;
+    const dispersion = 42;
 
-        const canvas = document.getElementById("light-trail");
-        const ctx = canvas.getContext("2d");
-        const header = document.getElementById("navigation-bar");
+    let particles = [];
+    let mouse = null;
+    let previous = null;
+    let remainingDistance = 0;
+    let navBottom = 43;
+    let trailerOpen = false;
 
-        const duration = 2000;
-        const diameter = 150;
-        const spacing = 8;
+    /* HAUTEUR DE LA NAVIGATION */
 
-        let particles = [];
-        let mouse = null;
-        let previous = null;
-        let remainingDistance = 0;
-        let navBottom = 43;
+    function updateNavigationHeight() {
+        navBottom = header.getBoundingClientRect().bottom;
 
+        document.documentElement.style.setProperty(
+            "--nav-bottom", navBottom + "px"
+        );
+    }
 
-        // AJUSTEMENT DE LA ZONE DE NAVIGATION
+    updateNavigationHeight();
 
-        function updateNavigationHeight() {
+    if (typeof ResizeObserver !== "undefined") {
+        const observer = new ResizeObserver(updateNavigationHeight);
+        observer.observe(header);
+    }
 
-            navBottom = header.getBoundingClientRect().bottom;
+    /* ADAPTATION DU CANVAS */
 
-            document.documentElement.style.setProperty(
-                "--nav-bottom",
-                navBottom + "px"
-            );
+    function resizeCanvas() {
+        const ratio = window.devicePixelRatio || 1;
 
-        }
+        canvas.width = window.innerWidth * ratio;
+        canvas.height = window.innerHeight * ratio;
+
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
         updateNavigationHeight();
+    }
 
-        if (typeof ResizeObserver !== "undefined") {
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
 
-            const observer = new ResizeObserver(
-                updateNavigationHeight
-            );
+    /* HALO LUMINEUX */
 
-            observer.observe(header);
+    const glow = document.createElement("canvas");
 
-        }
+    glow.width = 256;
+    glow.height = 256;
 
+    const glowCtx = glow.getContext("2d");
 
-        // ADAPTATION DU CANVAS À L'ÉCRAN
+    const gradient = glowCtx.createRadialGradient(
+        128, 128, 0,
+        128, 128, 128
+    );
 
-        function resizeCanvas() {
+    gradient.addColorStop(0, "rgba(255,255,255,1)");
+    gradient.addColorStop(0.15, "rgba(255,255,255,0.90)");
+    gradient.addColorStop(0.35, "rgba(255,255,255,0.65)");
+    gradient.addColorStop(0.55, "rgba(255,255,255,0.35)");
+    gradient.addColorStop(0.75, "rgba(255,255,255,0.12)");
+    gradient.addColorStop(0.90, "rgba(255,255,255,0.025)");
+    gradient.addColorStop(1, "rgba(255,255,255,0)");
 
-            const ratio = window.devicePixelRatio || 1;
+    glowCtx.fillStyle = gradient;
+    glowCtx.fillRect(0, 0, 256, 256);
 
-            canvas.width = window.innerWidth * ratio;
-            canvas.height = window.innerHeight * ratio;
+    /* PARTICULES UNIFORMES */
 
-            ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    function createParticle(x, y, time) {
 
-            updateNavigationHeight();
+        const count = Math.random() < 0.40 ? 2 : 1;
 
-        }
-
-        resizeCanvas();
-
-        window.addEventListener("resize", resizeCanvas);
-
-
-        // CRÉATION DU HALO PRINCIPAL
-
-        const glow = document.createElement("canvas");
-
-        glow.width = 256;
-        glow.height = 256;
-
-        const glowCtx = glow.getContext("2d");
-
-        const gradient = glowCtx.createRadialGradient(
-            128, 128, 0,
-            128, 128, 128
-        );
-
-        gradient.addColorStop(0, "rgba(255,255,255,1)");
-        gradient.addColorStop(0.15, "rgba(255,255,255,0.90)");
-        gradient.addColorStop(0.35, "rgba(255,255,255,0.65)");
-        gradient.addColorStop(0.55, "rgba(255,255,255,0.35)");
-        gradient.addColorStop(0.75, "rgba(255,255,255,0.12)");
-        gradient.addColorStop(0.90, "rgba(255,255,255,0.025)");
-        gradient.addColorStop(1, "rgba(255,255,255,0)");
-
-        glowCtx.fillStyle = gradient;
-        glowCtx.fillRect(0, 0, 256, 256);
-
-
-        // CRÉATION DES PARTICULES GRANULEUSES
-
-        function createParticle(x, y, time) {
+        for (let i = 0; i < count; i++) {
 
             const angle = Math.random() * Math.PI * 2;
-            const offset = Math.sqrt(Math.random()) * 42;
+            const offset = Math.sqrt(Math.random()) * dispersion;
 
             particles.push({
-
                 x: x + Math.cos(angle) * offset,
                 y: y + Math.sin(angle) * offset,
-
                 time: time,
-
-                size: 25 + Math.random() * 65,
-
-                intensity: 0.30 + Math.random() * 0.45,
-
-                driftX: (Math.random() - 0.5) * 16,
-                driftY: (Math.random() - 0.5) * 16
-
+                size: particleSize,
+                intensity: 0.55,
+                driftX: (Math.random() - 0.5) * 12,
+                driftY: (Math.random() - 0.5) * 12
             });
+        }
+    }
 
+    /* RETOUR AU CURSEUR CLASSIQUE */
 
-            // GRAINS LUMINEUX PLUS PETITS
+    function hideCursorLight() {
+        mouse = null;
+        previous = null;
+        remainingDistance = 0;
 
-            if (Math.random() < 0.40) {
+        document.body.classList.remove("light-active");
+    }
 
-                particles.push({
+    /* MOUVEMENT DE LA SOURIS */
 
-                    x: x + (Math.random() - 0.5) * 85,
-                    y: y + (Math.random() - 0.5) * 85,
+    window.addEventListener("pointermove", (event) => {
 
-                    time: time,
+        if (event.pointerType !== "mouse") return;
 
-                    size: 5 + Math.random() * 12,
-
-                    intensity: 0.65 + Math.random() * 0.35,
-
-                    driftX: (Math.random() - 0.5) * 18,
-                    driftY: (Math.random() - 0.5) * 18
-
-                });
-
-            }
-
+        if (
+            trailerOpen ||
+            event.clientY <= navBottom ||
+            event.target.closest("#trailer-button")
+        ) {
+            hideCursorLight();
+            return;
         }
 
+        const x = event.clientX;
+        const y = event.clientY;
+        const now = performance.now();
 
-        // RETOUR AU CURSEUR CLASSIQUE
+        document.body.classList.add("light-active");
 
-        function hideCursorLight() {
+        mouse = { x, y };
 
-            mouse = null;
-            previous = null;
-            remainingDistance = 0;
+        if (previous) {
 
-            document.body.classList.remove("light-active");
+            const dx = x - previous.x;
+            const dy = y - previous.y;
+            const distance = Math.hypot(dx, dy);
 
-        }
+            if (distance > 0) {
 
+                let position = spacing - remainingDistance;
 
-        // CAPTURE DU MOUVEMENT DE LA SOURIS
+                while (position <= distance) {
 
-        window.addEventListener("pointermove", (event) => {
+                    const ratio = position / distance;
 
-            if (event.pointerType !== "mouse") return;
+                    createParticle(
+                        previous.x + dx * ratio,
+                        previous.y + dy * ratio,
+                        now
+                    );
 
-            const x = event.clientX;
-            const y = event.clientY;
-            const now = performance.now();
-
-            if (y <= navBottom) {
-
-                hideCursorLight();
-                return;
-
-            }
-
-            document.body.classList.add("light-active");
-
-            mouse = { x, y };
-
-            if (previous) {
-
-                const dx = x - previous.x;
-                const dy = y - previous.y;
-                const distance = Math.hypot(dx, dy);
-
-                if (distance > 0) {
-
-                    let position = spacing - remainingDistance;
-
-                    while (position <= distance) {
-
-                        const ratio = position / distance;
-
-                        createParticle(
-
-                            previous.x + dx * ratio,
-                            previous.y + dy * ratio,
-                            now
-
-                        );
-
-                        position += spacing;
-
-                    }
-
-                    remainingDistance =
-                        (remainingDistance + distance) % spacing;
-
+                    position += spacing;
                 }
 
-            } else {
-
-                createParticle(x, y, now);
-
+                remainingDistance =
+                    (remainingDistance + distance) % spacing;
             }
 
-            previous = { x, y };
-
-            if (particles.length > 1800) {
-
-                particles = particles.slice(-1800);
-
-            }
-
-        });
-
-
-        header.addEventListener(
-            "pointerenter", hideCursorLight
-        );
-
-        document.documentElement.addEventListener(
-            "pointerleave", hideCursorLight
-        );
-
-        window.addEventListener("blur", hideCursorLight);
-
-
-        // DESSIN DES HALOS
-
-        function drawLight(x, y, size, alpha) {
-
-            ctx.globalAlpha = alpha;
-
-            ctx.drawImage(
-
-                glow,
-
-                x - size / 2,
-                y - size / 2,
-
-                size,
-                size
-
-            );
-
+        } else {
+            createParticle(x, y, now);
         }
 
+        previous = { x, y };
 
-        // ANIMATION DE LA POUSSIÈRE LUMINEUSE
+        if (particles.length > 3600) {
+            particles = particles.slice(-3600);
+        }
+    });
 
-        function animate(now) {
+    header.addEventListener("pointerenter", hideCursorLight);
 
-            ctx.clearRect(
+    document.documentElement.addEventListener(
+        "pointerleave", hideCursorLight
+    );
 
-                0, 0,
+    window.addEventListener("blur", hideCursorLight);
 
-                window.innerWidth,
-                window.innerHeight
+    /* DESSIN DES HALOS */
 
-            );
+    function drawLight(x, y, size, alpha) {
 
-            particles = particles.filter(
-                particle => now - particle.time < duration
-            );
+        ctx.globalAlpha = alpha;
 
-            ctx.save();
+        ctx.drawImage(
+            glow,
+            x - size / 2,
+            y - size / 2,
+            size,
+            size
+        );
+    }
 
+    /* ANIMATION LUMINEUSE */
 
-            // EXCLUSION DE LA BARRE DE NAVIGATION
+    function animate(now) {
 
-            ctx.beginPath();
+        ctx.clearRect(
+            0, 0,
+            window.innerWidth,
+            window.innerHeight
+        );
 
-            ctx.rect(
-
-                0,
-                navBottom,
-
-                window.innerWidth,
-                Math.max(0, window.innerHeight - navBottom)
-
-            );
-
-            ctx.clip();
-
-            ctx.globalCompositeOperation = "source-over";
-
-
-            // PARTICULES DIFFUSES ET GRANULEUSES
-
-            for (const particle of particles) {
-
-                const age = Math.max(0, now - particle.time);
-
-                const progress = age / duration;
-                const life = 1 - progress;
-
-                const alpha =
-                    particle.intensity * Math.pow(life, 1.4);
-
-                const size =
-                    particle.size * (1 + progress * 0.45);
-
-                drawLight(
-
-                    particle.x + particle.driftX * progress,
-
-                    particle.y + particle.driftY * progress,
-
-                    size,
-
-                    alpha
-
-                );
-
-            }
-
-
-            // HALO PRINCIPAL AUTOUR DU CURSEUR
-
-            if (mouse) {
-
-                drawLight(
-
-                    mouse.x,
-                    mouse.y,
-
-                    diameter,
-
-                    1
-
-                );
-
-            }
-
-            ctx.restore();
-
+        if (trailerOpen) {
             requestAnimationFrame(animate);
-
+            return;
         }
+
+        particles = particles.filter(
+            particle => now - particle.time < duration
+        );
+
+        ctx.save();
+        ctx.beginPath();
+
+        ctx.rect(
+            0,
+            navBottom,
+            window.innerWidth,
+            Math.max(0, window.innerHeight - navBottom)
+        );
+
+        ctx.clip();
+        ctx.globalCompositeOperation = "source-over";
+
+        for (const particle of particles) {
+
+            const age = Math.max(0, now - particle.time);
+            const progress = age / duration;
+            const life = 1 - progress;
+
+            const alpha =
+                particle.intensity * Math.pow(life, 1.4);
+
+            drawLight(
+                particle.x + particle.driftX * progress,
+                particle.y + particle.driftY * progress,
+                particle.size,
+                alpha
+            );
+        }
+
+        if (mouse) {
+            drawLight(mouse.x, mouse.y, diameter, 1);
+        }
+
+        ctx.restore();
 
         requestAnimationFrame(animate);
+    }
 
+    requestAnimationFrame(animate);
 
-    </script>
+    /* OUVERTURE DE LA BANDE-ANNONCE */
+
+    const trailerButton =
+        document.getElementById("trailer-button");
+
+    const trailerModal =
+        document.getElementById("trailer-modal");
+
+    const trailerPlayer =
+        document.getElementById("trailer-player");
+
+    const closeTrailer =
+        document.getElementById("close-trailer");
+
+    let backgroundWasPlaying = false;
+
+    trailerButton.addEventListener("click", () => {
+
+        trailerOpen = true;
+
+        hideCursorLight();
+
+        particles = [];
+
+        canvas.style.visibility = "hidden";
+
+        backgroundWasPlaying = !video.paused;
+
+        video.pause();
+
+        trailerModal.showModal();
+
+        trailerPlayer.src =
+            "https://www.youtube-nocookie.com/embed/cHj9Abdtr-w?autoplay=1&rel=0";
+    });
+
+    /* FERMETURE DE LA BANDE-ANNONCE */
+
+    closeTrailer.addEventListener("click", () => {
+        trailerModal.close();
+    });
+
+    trailerModal.addEventListener("click", (event) => {
+
+        if (event.target !== trailerModal) return;
+
+        const rect = trailerModal.getBoundingClientRect();
+
+        if (
+            event.clientX < rect.left ||
+            event.clientX > rect.right ||
+            event.clientY < rect.top ||
+            event.clientY > rect.bottom
+        ) {
+            trailerModal.close();
+        }
+    });
+
+    trailerModal.addEventListener("close", () => {
+
+        trailerPlayer.removeAttribute("src");
+
+        trailerOpen = false;
+
+        canvas.style.visibility = "visible";
+
+        hideCursorLight();
+
+        if (backgroundWasPlaying) {
+            video.play().catch(() => {});
+        }
+
+        trailerButton.focus();
+    });
+
+</script>
 
 </body>
 </html>
