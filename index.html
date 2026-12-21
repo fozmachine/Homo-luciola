@@ -34,7 +34,7 @@ body {
     z-index: 0;
 }
 
-/* VOILE BLANC À 10 % */
+/* VOILE BLANC */
 
 #video-veil {
     position: fixed;
@@ -97,7 +97,7 @@ body {
     box-shadow: 0 0 18px rgba(230,200,105,0.35);
 }
 
-/* TRACE LUMINEUSE */
+/* CURSEUR LUMINEUX À PLEINE OPACITÉ */
 
 #light-trail {
     position: fixed;
@@ -105,7 +105,7 @@ body {
     width: 100%;
     height: 100%;
     pointer-events: none;
-    opacity: 0.40;
+    opacity: 1;
     z-index: 20;
 }
 
@@ -115,7 +115,7 @@ body {
     }
 }
 
-/* BARRE DE NAVIGATION À 10 % */
+/* BARRE DE NAVIGATION */
 
 header {
     position: fixed;
@@ -128,15 +128,16 @@ header {
 }
 
 .navigation {
-    height: 43px;
+    min-height: 43px;
     padding: 0 5% 0 var(--left-axis);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
+    direction: ltr;
 }
 
-/* LOGO SANS DÉCOUPAGE */
+/* LOGO */
 
 .logo-container {
     position: relative;
@@ -171,12 +172,15 @@ header {
     clip-path: none;
 }
 
+/* LIENS DE NAVIGATION */
+
 nav {
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: 25px;
     margin-left: auto;
+    flex-wrap: wrap;
 }
 
 nav a {
@@ -193,7 +197,79 @@ nav a:hover {
     opacity: 0.5;
 }
 
-/* FENÊTRE POP-UP VIDÉO */
+/* SÉLECTEUR DE LANGUES */
+
+.language-selector {
+    position: relative;
+    flex-shrink: 0;
+    direction: ltr;
+}
+
+#language-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 5px 8px;
+    background: transparent;
+    border: 1px solid rgba(230,200,105,0.45);
+    color: var(--gold);
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+#language-button:hover {
+    background: rgba(0,0,0,0.35);
+}
+
+.language-arrow {
+    font-size: 10px;
+}
+
+#language-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 65px;
+    padding: 4px 0;
+    background: rgba(0,0,0,0.80);
+    border: 1px solid var(--gold);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.25);
+    z-index: 50;
+}
+
+#language-menu[hidden] {
+    display: none;
+}
+
+.language-option {
+    display: block;
+    width: 100%;
+    padding: 9px 12px;
+    border: none;
+    background: transparent;
+    color: var(--gold);
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.language-option:hover,
+.language-option:focus-visible {
+    background: rgba(230,200,105,0.18);
+}
+
+.language-option[aria-pressed="true"] {
+    color: var(--ivory);
+    background: rgba(230,200,105,0.10);
+}
+
+/* FENÊTRE VIDÉO */
 
 #trailer-modal {
     box-sizing: border-box;
@@ -252,6 +328,24 @@ nav a:hover {
     border: none;
 }
 
+/* ADAPTATION TYPOGRAPHIQUE */
+
+html[lang="ar"] nav a,
+html[lang="hi"] nav a,
+html[lang="bn"] nav a,
+html[lang="zh"] nav a,
+html[lang="ar"] #trailer-button,
+html[lang="hi"] #trailer-button,
+html[lang="bn"] #trailer-button,
+html[lang="zh"] #trailer-button {
+    letter-spacing: 0;
+}
+
+html[lang="ar"] nav a,
+html[lang="ar"] #trailer-button {
+    direction: rtl;
+}
+
 /* ADAPTATION AUX PETITS ÉCRANS */
 
 @media (max-width: 1100px) {
@@ -262,8 +356,7 @@ nav a:hover {
     }
 
     nav {
-        gap: 15px;
-        flex-wrap: wrap;
+        gap: 12px;
     }
 }
 
@@ -276,7 +369,6 @@ nav a:hover {
     }
 
     .navigation {
-        height: auto;
         min-height: 43px;
         padding: 5px 3% 5px var(--left-axis);
     }
@@ -292,12 +384,16 @@ nav a:hover {
 
     nav {
         gap: 8px 12px;
-        flex-wrap: wrap;
     }
 
     nav a {
         font-size: 10px;
         letter-spacing: 0;
+    }
+
+    #language-button {
+        font-size: 10px;
+        padding: 4px 6px;
     }
 
     #title-group {
@@ -328,8 +424,6 @@ nav a:hover {
        src="_Boucleflash_lucio_Fonk.mov">
 </video>
 
-<!-- VOILE BLANC -->
-
 <div id="video-veil" aria-hidden="true"></div>
 
 <!-- TITRE PRINCIPAL -->
@@ -342,18 +436,17 @@ nav a:hover {
 
 </div>
 
-<!-- BOUTON BANDE ANNONCE SANS ICÔNE -->
+<!-- BOUTON BANDE ANNONCE -->
 
 <button id="trailer-button" type="button">
 
-    <span>
-        Bande<br>
-        annonce
+    <span id="trailer-label">
+        Bande<br>annonce
     </span>
 
 </button>
 
-<!-- TRACE LUMINEUSE -->
+<!-- CURSEUR LUMINEUX -->
 
 <canvas id="light-trail" aria-hidden="true"></canvas>
 
@@ -372,13 +465,121 @@ nav a:hover {
         </div>
 
         <nav>
-            <a href="#presentation">Présentation</a>
-            <a href="#spectacle">Le spectacle</a>
-            <a href="#equipe">Équipe</a>
-            <a href="#medias">Médias</a>
-            <a href="#dates">Dates</a>
-            <a href="#diffusion">Diffusion</a>
-            <a href="#contact">Contact</a>
+
+            <a href="#presentation" data-i18n="presentation">
+                Présentation
+            </a>
+
+            <a href="#spectacle" data-i18n="spectacle">
+                Le spectacle
+            </a>
+
+            <a href="#equipe" data-i18n="equipe">
+                Équipe
+            </a>
+
+            <a href="#medias" data-i18n="medias">
+                Médias
+            </a>
+
+            <a href="#dates" data-i18n="dates">
+                Dates
+            </a>
+
+            <a href="#diffusion" data-i18n="diffusion">
+                Diffusion
+            </a>
+
+            <a href="#contact" data-i18n="contact">
+                Contact
+            </a>
+
+            <!-- SÉLECTEUR DE LANGUES -->
+
+            <div class="language-selector">
+
+                <button id="language-button"
+                        type="button"
+                        aria-label="Choisir la langue"
+                        aria-expanded="false"
+                        aria-controls="language-menu">
+
+                    <span id="current-language">FR</span>
+
+                    <span class="language-arrow"
+                          aria-hidden="true">▾</span>
+
+                </button>
+
+                <div id="language-menu" hidden>
+
+                    <button type="button"
+                            class="language-option"
+                            data-lang="fr"
+                            lang="fr"
+                            aria-label="Français"
+                            title="Français">FR</button>
+
+                    <button type="button"
+                            class="language-option"
+                            data-lang="en"
+                            lang="en"
+                            aria-label="English"
+                            title="English">EN</button>
+
+                    <button type="button"
+                            class="language-option"
+                            data-lang="es"
+                            lang="es"
+                            aria-label="Español"
+                            title="Español">ES</button>
+
+                    <button type="button"
+                            class="language-option"
+                            data-lang="it"
+                            lang="it"
+                            aria-label="Italiano"
+                            title="Italiano">IT</button>
+
+                    <button type="button"
+                            class="language-option"
+                            data-lang="pt"
+                            lang="pt"
+                            aria-label="Português"
+                            title="Português">PT</button>
+
+                    <button type="button"
+                            class="language-option"
+                            data-lang="zh"
+                            lang="zh"
+                            aria-label="简体中文"
+                            title="简体中文">ZH</button>
+
+                    <button type="button"
+                            class="language-option"
+                            data-lang="ar"
+                            lang="ar"
+                            aria-label="العربية"
+                            title="العربية">AR</button>
+
+                    <button type="button"
+                            class="language-option"
+                            data-lang="hi"
+                            lang="hi"
+                            aria-label="हिन्दी"
+                            title="हिन्दी">HI</button>
+
+                    <button type="button"
+                            class="language-option"
+                            data-lang="bn"
+                            lang="bn"
+                            aria-label="বাংলা"
+                            title="বাংলা">BN</button>
+
+                </div>
+
+            </div>
+
         </nav>
 
     </div>
@@ -419,28 +620,387 @@ nav a:hover {
 
 <script>
 
-/* VITESSE DE LA VIDÉO DE FOND */
+/* =========================================
+   TRADUCTIONS — NEUF LANGUES
+========================================= */
 
-const video = document.getElementById("background-video");
+const translations = {
+
+    fr: {
+        presentation: "Présentation",
+        spectacle: "Le spectacle",
+        equipe: "Équipe",
+        medias: "Médias",
+        dates: "Dates",
+        diffusion: "Diffusion",
+        contact: "Contact",
+        trailer: ["Bande", "annonce"],
+        trailerTitle: "Bande-annonce",
+        close: "Fermer la bande-annonce",
+        language: "Choisir la langue"
+    },
+
+    en: {
+        presentation: "About",
+        spectacle: "The show",
+        equipe: "Team",
+        medias: "Media",
+        dates: "Dates",
+        diffusion: "Touring",
+        contact: "Contact",
+        trailer: ["Watch", "trailer"],
+        trailerTitle: "Trailer",
+        close: "Close trailer",
+        language: "Choose language"
+    },
+
+    es: {
+        presentation: "Presentación",
+        spectacle: "El espectáculo",
+        equipe: "Equipo",
+        medias: "Multimedia",
+        dates: "Fechas",
+        diffusion: "Distribución",
+        contact: "Contacto",
+        trailer: ["Ver", "tráiler"],
+        trailerTitle: "Tráiler",
+        close: "Cerrar el tráiler",
+        language: "Elegir idioma"
+    },
+
+    it: {
+        presentation: "Presentazione",
+        spectacle: "Lo spettacolo",
+        equipe: "Team",
+        medias: "Media",
+        dates: "Date",
+        diffusion: "Distribuzione",
+        contact: "Contatti",
+        trailer: ["Guarda il", "trailer"],
+        trailerTitle: "Trailer",
+        close: "Chiudi il trailer",
+        language: "Scegli la lingua"
+    },
+
+    pt: {
+        presentation: "Apresentação",
+        spectacle: "O espetáculo",
+        equipe: "Equipa",
+        medias: "Multimédia",
+        dates: "Datas",
+        diffusion: "Circulação",
+        contact: "Contacto",
+        trailer: ["Ver", "trailer"],
+        trailerTitle: "Trailer",
+        close: "Fechar o trailer",
+        language: "Escolher idioma"
+    },
+
+    zh: {
+        presentation: "项目介绍",
+        spectacle: "演出",
+        equipe: "团队",
+        medias: "媒体",
+        dates: "演出日期",
+        diffusion: "巡演合作",
+        contact: "联系我们",
+        trailer: ["观看", "预告片"],
+        trailerTitle: "预告片",
+        close: "关闭预告片",
+        language: "选择语言"
+    },
+
+    ar: {
+        presentation: "نبذة",
+        spectacle: "العرض",
+        equipe: "الفريق",
+        medias: "الوسائط",
+        dates: "المواعيد",
+        diffusion: "الجولات الفنية",
+        contact: "اتصل بنا",
+        trailer: ["شاهد", "الإعلان التشويقي"],
+        trailerTitle: "الإعلان التشويقي",
+        close: "إغلاق الإعلان التشويقي",
+        language: "اختر اللغة"
+    },
+
+    hi: {
+        presentation: "परिचय",
+        spectacle: "प्रस्तुति",
+        equipe: "टीम",
+        medias: "मीडिया",
+        dates: "तिथियाँ",
+        diffusion: "प्रदर्शन यात्राएँ",
+        contact: "संपर्क",
+        trailer: ["ट्रेलर", "देखें"],
+        trailerTitle: "ट्रेलर",
+        close: "ट्रेलर बंद करें",
+        language: "भाषा चुनें"
+    },
+
+    bn: {
+        presentation: "পরিচিতি",
+        spectacle: "পরিবেশনা",
+        equipe: "দল",
+        medias: "মিডিয়া",
+        dates: "তারিখ",
+        diffusion: "সফরসূচি",
+        contact: "যোগাযোগ",
+        trailer: ["ট্রেলার", "দেখুন"],
+        trailerTitle: "ট্রেলার",
+        close: "ট্রেলার বন্ধ করুন",
+        language: "ভাষা নির্বাচন করুন"
+    }
+};
+
+/* =========================================
+   GESTION DES LANGUES
+========================================= */
+
+const languageButton =
+    document.getElementById("language-button");
+
+const languageMenu =
+    document.getElementById("language-menu");
+
+const currentLanguage =
+    document.getElementById("current-language");
+
+const languageOptions =
+    document.querySelectorAll(".language-option");
+
+const trailerLabel =
+    document.getElementById("trailer-label");
+
+const trailerTitle =
+    document.getElementById("trailer-title");
+
+const trailerPlayer =
+    document.getElementById("trailer-player");
+
+const closeTrailer =
+    document.getElementById("close-trailer");
+
+function setLanguage(lang) {
+
+    if (!Object.hasOwn(translations, lang)) {
+        lang = "fr";
+    }
+
+    const dictionary = translations[lang];
+
+    document.documentElement.lang = lang;
+
+    document.documentElement.dir =
+        lang === "ar" ? "rtl" : "ltr";
+
+    currentLanguage.textContent =
+        lang.toUpperCase();
+
+    languageButton.setAttribute(
+        "aria-label",
+        dictionary.language
+    );
+
+    document.querySelectorAll("[data-i18n]")
+        .forEach(element => {
+
+            const key = element.dataset.i18n;
+
+            if (dictionary[key]) {
+                element.textContent = dictionary[key];
+            }
+        });
+
+    trailerLabel.replaceChildren(
+        document.createTextNode(dictionary.trailer[0]),
+        document.createElement("br"),
+        document.createTextNode(dictionary.trailer[1])
+    );
+
+    trailerTitle.textContent =
+        "HOMO-LUCIOLA — " + dictionary.trailerTitle;
+
+    trailerPlayer.title =
+        "Homo-Luciola — " + dictionary.trailerTitle;
+
+    closeTrailer.setAttribute(
+        "aria-label",
+        dictionary.close
+    );
+
+    languageOptions.forEach(option => {
+
+        option.setAttribute(
+            "aria-pressed",
+            String(option.dataset.lang === lang)
+        );
+    });
+
+    try {
+
+        localStorage.setItem(
+            "homo-luciola-language",
+            lang
+        );
+
+    } catch (error) {
+
+        /* Le site fonctionne même sans stockage local. */
+    }
+}
+
+function closeLanguageMenu(returnFocus = false) {
+
+    languageMenu.hidden = true;
+
+    languageButton.setAttribute(
+        "aria-expanded",
+        "false"
+    );
+
+    if (returnFocus) {
+        languageButton.focus();
+    }
+}
+
+languageButton.addEventListener("click", () => {
+
+    const opening = languageMenu.hidden;
+
+    languageMenu.hidden = !opening;
+
+    languageButton.setAttribute(
+        "aria-expanded",
+        String(opening)
+    );
+
+    if (opening) {
+
+        const selected = languageMenu.querySelector(
+            '[aria-pressed="true"]'
+        );
+
+        (selected || languageOptions[0]).focus();
+    }
+});
+
+languageOptions.forEach(option => {
+
+    option.addEventListener("click", () => {
+
+        setLanguage(option.dataset.lang);
+
+        closeLanguageMenu(true);
+    });
+});
+
+document.addEventListener("click", event => {
+
+    if (!event.target.closest(".language-selector")) {
+        closeLanguageMenu();
+    }
+});
+
+document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape" && !languageMenu.hidden) {
+
+        closeLanguageMenu(true);
+    }
+
+    if (languageMenu.hidden) return;
+
+    if (
+        event.key === "ArrowDown" ||
+        event.key === "ArrowUp"
+    ) {
+
+        const options = Array.from(languageOptions);
+
+        const index = options.indexOf(
+            document.activeElement
+        );
+
+        if (index < 0) return;
+
+        event.preventDefault();
+
+        const step =
+            event.key === "ArrowDown" ? 1 : -1;
+
+        const next =
+            (index + step + options.length) %
+            options.length;
+
+        options[next].focus();
+    }
+});
+
+document.querySelector(".language-selector")
+    .addEventListener("focusout", event => {
+
+        if (
+            !event.currentTarget.contains(
+                event.relatedTarget
+            )
+        ) {
+            closeLanguageMenu();
+        }
+    });
+
+/* FRANÇAIS PAR DÉFAUT */
+
+let savedLanguage = "fr";
+
+try {
+
+    savedLanguage =
+        localStorage.getItem("homo-luciola-language")
+        || "fr";
+
+} catch (error) {}
+
+setLanguage(savedLanguage);
+
+/* =========================================
+   VIDÉO DE FOND — RALENTI À 20 %
+========================================= */
+
+const video =
+    document.getElementById("background-video");
 
 video.defaultPlaybackRate = 0.20;
 video.playbackRate = 0.20;
 
 video.addEventListener("loadedmetadata", () => {
+
     video.playbackRate = 0.20;
 });
 
-/* PARAMÈTRES LUMINEUX */
+/* =========================================
+   CURSEUR LUMINEUX
+========================================= */
 
-const canvas = document.getElementById("light-trail");
+const canvas =
+    document.getElementById("light-trail");
+
 const ctx = canvas.getContext("2d");
-const header = document.getElementById("navigation-bar");
+
+const header =
+    document.getElementById("navigation-bar");
+
+/* PARAMÈTRES */
 
 const duration = 2000;
 const diameter = 150;
 const particleSize = 45;
 const spacing = 2;
 const dispersion = 42;
+
+/* Intensité indépendante de la traînée */
+
+const trailIntensity = 0.22;
 
 let particles = [];
 let mouse = null;
@@ -453,10 +1013,12 @@ let trailerOpen = false;
 
 function updateNavigationHeight() {
 
-    navBottom = header.getBoundingClientRect().bottom;
+    navBottom =
+        header.getBoundingClientRect().bottom;
 
     document.documentElement.style.setProperty(
-        "--nav-bottom", navBottom + "px"
+        "--nav-bottom",
+        navBottom + "px"
     );
 }
 
@@ -480,16 +1042,23 @@ function resizeCanvas() {
     canvas.width = window.innerWidth * ratio;
     canvas.height = window.innerHeight * ratio;
 
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.setTransform(
+        ratio, 0, 0, ratio, 0, 0
+    );
 
     updateNavigationHeight();
 }
 
 resizeCanvas();
 
-window.addEventListener("resize", resizeCanvas);
+window.addEventListener(
+    "resize",
+    resizeCanvas
+);
 
-/* HALO LUMINEUX IVOIRE */
+/* =========================================
+   HALO PRINCIPAL — IVOIRE À 100 %
+========================================= */
 
 const glow = document.createElement("canvas");
 
@@ -503,28 +1072,67 @@ const gradient = glowCtx.createRadialGradient(
     128, 128, 128
 );
 
-/* Ivoire #F1EDDE : RGB 241, 237, 222 */
+/* Cœur de la luciole : #F1EDDE */
 
-gradient.addColorStop(0, "rgba(241,237,222,1)");
-gradient.addColorStop(0.15, "rgba(241,237,222,0.90)");
-gradient.addColorStop(0.35, "rgba(241,237,222,0.65)");
-gradient.addColorStop(0.55, "rgba(241,237,222,0.35)");
-gradient.addColorStop(0.75, "rgba(241,237,222,0.12)");
-gradient.addColorStop(0.90, "rgba(241,237,222,0.025)");
-gradient.addColorStop(1, "rgba(241,237,222,0)");
+gradient.addColorStop(
+    0,
+    "rgba(241,237,222,1)"
+);
+
+gradient.addColorStop(
+    0.08,
+    "rgba(241,237,222,1)"
+);
+
+gradient.addColorStop(
+    0.15,
+    "rgba(241,237,222,0.90)"
+);
+
+gradient.addColorStop(
+    0.35,
+    "rgba(241,237,222,0.65)"
+);
+
+gradient.addColorStop(
+    0.55,
+    "rgba(241,237,222,0.35)"
+);
+
+gradient.addColorStop(
+    0.75,
+    "rgba(241,237,222,0.12)"
+);
+
+gradient.addColorStop(
+    0.90,
+    "rgba(241,237,222,0.025)"
+);
+
+gradient.addColorStop(
+    1,
+    "rgba(241,237,222,0)"
+);
 
 glowCtx.fillStyle = gradient;
-glowCtx.fillRect(0, 0, 256, 256);
 
-/* CRÉATION DES PARTICULES */
+glowCtx.fillRect(
+    0, 0, 256, 256
+);
+
+/* =========================================
+   CRÉATION DES PARTICULES
+========================================= */
 
 function createParticle(x, y, time) {
 
-    const count = Math.random() < 0.40 ? 2 : 1;
+    const count =
+        Math.random() < 0.40 ? 2 : 1;
 
     for (let i = 0; i < count; i++) {
 
-        const angle = Math.random() * Math.PI * 2;
+        const angle =
+            Math.random() * Math.PI * 2;
 
         const offset =
             Math.sqrt(Math.random()) * dispersion;
@@ -532,11 +1140,17 @@ function createParticle(x, y, time) {
         particles.push({
 
             x: x + Math.cos(angle) * offset,
+
             y: y + Math.sin(angle) * offset,
+
             time: time,
+
             size: particleSize,
-            intensity: 0.55,
+
+            intensity: trailIntensity,
+
             driftX: (Math.random() - 0.5) * 12,
+
             driftY: (Math.random() - 0.5) * 12
 
         });
@@ -551,19 +1165,27 @@ function hideCursorLight() {
     previous = null;
     remainingDistance = 0;
 
-    document.body.classList.remove("light-active");
+    document.body.classList.remove(
+        "light-active"
+    );
 }
 
 /* MOUVEMENT DE LA SOURIS */
 
-window.addEventListener("pointermove", (event) => {
+window.addEventListener("pointermove", event => {
 
     if (event.pointerType !== "mouse") return;
 
     if (
+
         trailerOpen ||
+
         event.clientY <= navBottom ||
-        event.target.closest("#trailer-button")
+
+        event.target.closest("#trailer-button") ||
+
+        event.target.closest(".language-selector")
+
     ) {
 
         hideCursorLight();
@@ -574,7 +1196,9 @@ window.addEventListener("pointermove", (event) => {
     const y = event.clientY;
     const now = performance.now();
 
-    document.body.classList.add("light-active");
+    document.body.classList.add(
+        "light-active"
+    );
 
     mouse = { x, y };
 
@@ -582,27 +1206,35 @@ window.addEventListener("pointermove", (event) => {
 
         const dx = x - previous.x;
         const dy = y - previous.y;
+
         const distance = Math.hypot(dx, dy);
 
         if (distance > 0) {
 
-            let position = spacing - remainingDistance;
+            let position =
+                spacing - remainingDistance;
 
             while (position <= distance) {
 
-                const ratio = position / distance;
+                const ratio =
+                    position / distance;
 
                 createParticle(
+
                     previous.x + dx * ratio,
+
                     previous.y + dy * ratio,
+
                     now
+
                 );
 
                 position += spacing;
             }
 
             remainingDistance =
-                (remainingDistance + distance) % spacing;
+                (remainingDistance + distance)
+                % spacing;
         }
 
     } else {
@@ -619,14 +1251,19 @@ window.addEventListener("pointermove", (event) => {
 });
 
 header.addEventListener(
-    "pointerenter", hideCursorLight
+    "pointerenter",
+    hideCursorLight
 );
 
 document.documentElement.addEventListener(
-    "pointerleave", hideCursorLight
+    "pointerleave",
+    hideCursorLight
 );
 
-window.addEventListener("blur", hideCursorLight);
+window.addEventListener(
+    "blur",
+    hideCursorLight
+);
 
 /* DESSIN DES HALOS */
 
@@ -637,22 +1274,36 @@ function drawLight(x, y, size, alpha) {
     ctx.globalAlpha = alpha;
 
     ctx.drawImage(
+
         glow,
+
         x - size / 2,
+
         y - size / 2,
+
         size,
+
         size
+
     );
 }
 
-/* ANIMATION LUMINEUSE */
+/* =========================================
+   ANIMATION DE LA LUCIOLE
+========================================= */
 
 function animate(now) {
 
     ctx.clearRect(
-        0, 0,
+
+        0,
+
+        0,
+
         window.innerWidth,
+
         window.innerHeight
+
     );
 
     if (trailerOpen) {
@@ -662,56 +1313,93 @@ function animate(now) {
     }
 
     particles = particles.filter(
-        particle => now - particle.time < duration
+
+        particle =>
+            now - particle.time < duration
+
     );
 
     ctx.save();
     ctx.beginPath();
 
     ctx.rect(
+
         0,
+
         navBottom,
+
         window.innerWidth,
-        Math.max(0, window.innerHeight - navBottom)
+
+        Math.max(
+            0,
+            window.innerHeight - navBottom
+        )
+
     );
 
     ctx.clip();
 
-    ctx.globalCompositeOperation = "source-over";
+    ctx.globalCompositeOperation =
+        "source-over";
+
+    /* TRAÎNÉE : LUMINOSITÉ ET TAILLE DÉCROISSANTES */
 
     for (const particle of particles) {
 
-        const age = Math.max(0, now - particle.time);
+        const age = Math.max(
+            0,
+            now - particle.time
+        );
+
         const progress = age / duration;
+
         const life = 1 - progress;
 
-        /* DIMINUTION PROGRESSIVE DE LA LUMIÈRE */
+        /* Extinction progressive */
 
         const alpha =
-            particle.intensity * Math.pow(life, 1.4);
 
-        /* DIMINUTION PROGRESSIVE DE LA TAILLE */
+            particle.intensity *
+
+            Math.pow(life, 1.4);
+
+        /* Réduction progressive du diamètre */
 
         const currentSize =
-            particle.size * Math.pow(life, 0.85);
+
+            particle.size *
+
+            Math.pow(life, 0.85);
 
         drawLight(
-            particle.x + particle.driftX * progress,
-            particle.y + particle.driftY * progress,
+
+            particle.x +
+                particle.driftX * progress,
+
+            particle.y +
+                particle.driftY * progress,
+
             currentSize,
+
             alpha
+
         );
     }
 
-    /* HALO PRINCIPAL IVOIRE */
+    /* CŒUR LUMINEUX À PLEINE INTENSITÉ */
 
     if (mouse) {
 
         drawLight(
+
             mouse.x,
+
             mouse.y,
+
             diameter,
+
             1
+
         );
     }
 
@@ -722,7 +1410,9 @@ function animate(now) {
 
 requestAnimationFrame(animate);
 
-/* OUVERTURE DE LA BANDE ANNONCE */
+/* =========================================
+   OUVERTURE DE LA BANDE ANNONCE
+========================================= */
 
 const trailerButton =
     document.getElementById("trailer-button");
@@ -730,15 +1420,11 @@ const trailerButton =
 const trailerModal =
     document.getElementById("trailer-modal");
 
-const trailerPlayer =
-    document.getElementById("trailer-player");
-
-const closeTrailer =
-    document.getElementById("close-trailer");
-
 let backgroundWasPlaying = false;
 
 trailerButton.addEventListener("click", () => {
+
+    closeLanguageMenu();
 
     trailerOpen = true;
 
@@ -765,17 +1451,23 @@ closeTrailer.addEventListener("click", () => {
     trailerModal.close();
 });
 
-trailerModal.addEventListener("click", (event) => {
+trailerModal.addEventListener("click", event => {
 
     if (event.target !== trailerModal) return;
 
-    const rect = trailerModal.getBoundingClientRect();
+    const rect =
+        trailerModal.getBoundingClientRect();
 
     if (
+
         event.clientX < rect.left ||
+
         event.clientX > rect.right ||
+
         event.clientY < rect.top ||
+
         event.clientY > rect.bottom
+
     ) {
 
         trailerModal.close();
