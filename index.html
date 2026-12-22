@@ -110,7 +110,7 @@ body {
 }
 
 /* BANDE-ANNONCE */
-/* Opacité globale de 20 % au repos */
+/* Opacité globale de 30 % au repos */
 
 #trailer-button {
     position: fixed;
@@ -129,16 +129,12 @@ body {
     justify-content: center;
     gap: 18px;
     z-index: 25;
-
-    opacity: .20;
-
+    opacity: .30;
     transition:
         opacity .35s,
         background .3s,
         box-shadow .3s;
 }
-
-/* Retour à l'apparence originale au survol */
 
 #trailer-button:hover,
 #trailer-button:focus-visible {
@@ -161,7 +157,7 @@ body {
 }
 
 /* ENCART FWB */
-/* Opacité globale de 20 % au repos */
+/* Opacité globale de 30 % au repos */
 
 #fwb-panel {
     position: fixed;
@@ -176,9 +172,7 @@ body {
     font-size: 12px;
     line-height: 1.5;
     z-index: 25;
-
-    opacity: .20;
-
+    opacity: .30;
     transition:
         opacity .35s,
         background .35s;
@@ -222,8 +216,6 @@ body {
             hue-rotate(350deg);
 }
 
-/* Retour à l'apparence originale au survol */
-
 #fwb-panel:hover,
 #fwb-panel:focus-visible {
     opacity: 1;
@@ -241,7 +233,6 @@ body {
 }
 
 /* BARRE DE NAVIGATION */
-/* Fond noir à 5 % d'opacité */
 
 header {
     position: fixed;
@@ -552,11 +543,9 @@ nav a:hover {
      aria-label="Soutiens de la Fédération Wallonie-Bruxelles">
 
     <div class="fwb-logo-container">
-
         <img id="fwb-logo"
              src="FWB_Logo_Verti_Noir.png"
              alt="Fédération Wallonie-Bruxelles">
-
     </div>
 
     <div class="fwb-text">
@@ -690,7 +679,6 @@ document.body.style.setProperty(
 /* LOGO FWB */
 
 logo.addEventListener("error", () => {
-
     if (!logo.dataset.fallback) {
         logo.dataset.fallback = "true";
         logo.src = "FWB_Logo_Verti_Noir.webp";
@@ -702,7 +690,7 @@ if (logo.complete && !logo.naturalWidth) {
     logo.src = "FWB_Logo_Verti_Noir.webp";
 }
 
-/* AJUSTEMENT DU SURTITRE SUR UNE SEULE LIGNE */
+/* AJUSTEMENT DU SURTITRE */
 
 const measureCanvas =
     document.createElement("canvas");
@@ -734,16 +722,14 @@ function fitSubtitle() {
         0
     );
 
-    const availableWidth =
-        width * .89;
+    const availableWidth = width * .89;
 
     const fontSize =
         referenceSize *
         availableWidth /
         textWidth;
 
-    subtitle.style.fontSize =
-        fontSize + "px";
+    subtitle.style.fontSize = fontSize + "px";
 }
 
 /* ALIGNEMENT DES ENCARTS */
@@ -773,23 +759,14 @@ function layout() {
     const l =
         lang.getBoundingClientRect();
 
-    /* Bande-annonce centrée horizontalement */
-
     button.style.left =
         t.left + t.width / 2 + "px";
-
-    /* Centrage entre navigation et surtitre */
 
     button.style.top =
         (navBottom + s.top) / 2 + "px";
 
-    /* FWB aligné sur le P de Présentation */
-
     panel.style.right = "auto";
-
-    panel.style.left =
-        p.left + "px";
-
+    panel.style.left = p.left + "px";
     panel.style.width = "max-content";
 
     panel.style.maxWidth =
@@ -797,8 +774,6 @@ function layout() {
             1,
             innerWidth - p.left - 10
         ) + "px";
-
-    /* Alignement inférieur avec Homo-Luciola */
 
     panel.style.bottom =
         innerHeight - t.bottom + "px";
@@ -870,14 +845,12 @@ lang.onclick = () => {
 };
 
 document.addEventListener("click", e => {
-
     if (!e.target.closest(".language-selector")) {
         closeMenu();
     }
 });
 
 document.addEventListener("keydown", e => {
-
     if (e.key === "Escape") {
         closeMenu();
     }
@@ -894,9 +867,10 @@ video.addEventListener(
 );
 
 /* PARAMÈTRES DES LUCIOLES */
+/* Réduction de 78 à 62 lucioles */
 
 const firefliesEnabled = true;
-const fireflyCount = 78;
+const fireflyCount = 62;
 const fireflyMinOpacity = .07;
 const fireflyMaxOpacity = .72;
 
@@ -925,16 +899,40 @@ let currentDiameter = initialDiameter;
 const random = (a, b) =>
     a + Math.random() * (b - a);
 
-/* CRÉATION DES LUCIOLES */
+/* RÉPARTITION DES TAILLES DES LUCIOLES */
+
+/*
+   40 petites : rayon de 2 à 6 px
+   16 moyennes : rayon de 6 à 12 px
+   6 grandes : rayon de 12 à 24 px
+
+   Répartition sur plusieurs plans visuels
+   pour accentuer la sensation de profondeur.
+*/
+
+function fireflyRadius(index) {
+
+    if (index < 40) {
+        return random(2, 6);
+    }
+
+    if (index < 56) {
+        return random(6, 12);
+    }
+
+    return random(12, 24);
+}
+
+/* CRÉATION DES 62 LUCIOLES */
 
 const flies = Array.from(
     {length: fireflyCount},
-    () => ({
+    (_, index) => ({
         x: Math.random(),
         y: Math.random(),
         phase: random(0, Math.PI * 2),
         speed: random(.5, 1.5),
-        r: random(4, 10),
+        r: fireflyRadius(index),
         pulse: random(.6, 1.5)
     })
 );
@@ -1073,7 +1071,6 @@ function targetDiameter(y, inNavigation) {
 /* INTERRUPTION DE LA TRAÎNÉE */
 
 function stop() {
-
     previous = null;
     remaining = 0;
 }
@@ -1118,7 +1115,6 @@ window.addEventListener("pointermove", e => {
         currentDiameter = target;
 
         if (e.movementX || e.movementY) {
-
             add(
                 x,
                 y,
@@ -1281,7 +1277,7 @@ function animate(now) {
 
         ctx.restore();
 
-        /* ANIMATION DES 78 LUCIOLES */
+        /* ANIMATION DES 62 LUCIOLES */
 
         if (firefliesEnabled) {
 
