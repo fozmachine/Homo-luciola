@@ -158,8 +158,8 @@ body {
 
 /* ENCART FWB */
 /* Opacité de 50 % au repos */
-/* Fade-in du logo pendant 2 secondes */
-/* Puis apparition du texte */
+/* Fade-in de 1 seconde */
+/* Puis basculement immédiat vers le texte */
 
 #fwb-panel {
     position: fixed;
@@ -184,7 +184,7 @@ body {
     position: relative;
     padding: 8px;
     opacity: 0;
-    transition: opacity .35s ease;
+    transition: opacity 0s;
 }
 
 .fwb-text p {
@@ -202,7 +202,7 @@ body {
     align-items: center;
     justify-content: center;
     opacity: 1;
-    transition: opacity .35s ease;
+    transition: opacity 0s;
     pointer-events: none;
 }
 
@@ -218,32 +218,31 @@ body {
             hue-rotate(350deg);
 }
 
-/* PHASE 1 : FADE-IN DU LOGO */
+/* FADE-IN DU LOGO EN 1 SECONDE */
 
 #fwb-panel:hover,
 #fwb-panel:focus-visible {
     opacity: 1;
     background: rgba(0,0,0,.7);
     transition:
-        opacity 2s ease-in-out,
-        background 2s ease-in-out;
+        opacity 1s ease-in-out,
+        background 1s ease-in-out;
 }
 
-/* PHASE 2 : DISPARITION DU LOGO */
-/* Après 2 secondes de survol */
+/* DISPARITION IMMÉDIATE DU LOGO APRÈS 1 SECONDE */
 
 #fwb-panel:hover .fwb-logo-container,
 #fwb-panel:focus-visible .fwb-logo-container {
     opacity: 0;
-    transition: opacity .35s ease 2s;
+    transition: opacity 0s linear 1s;
 }
 
-/* PHASE 3 : APPARITION DU TEXTE */
+/* APPARITION IMMÉDIATE DU TEXTE */
 
 #fwb-panel:hover .fwb-text,
 #fwb-panel:focus-visible .fwb-text {
     opacity: 1;
-    transition: opacity .35s ease 2s;
+    transition: opacity 0s linear 1s;
 }
 
 /* BARRE DE NAVIGATION */
