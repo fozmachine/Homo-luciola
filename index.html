@@ -1,8 +1,8 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Homo-Luciola</title>
 
 <style>
@@ -14,7 +14,6 @@
     --left-axis: 10%;
     --title-width: 30%;
     --title-top: calc(50vh - 100px);
-    --logo-offset: 0px;
 }
 
 body {
@@ -25,26 +24,31 @@ body {
 
 /* VIDÉO DE FOND */
 
-#background-video {
+#background-video,
+#video-veil,
+canvas {
     position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    z-index: 0;
+    pointer-events: none;
 }
 
-/* VOILE BLANC */
+#background-video {
+    object-fit: cover;
+}
 
 #video-veil {
-    position: fixed;
     top: var(--nav-bottom);
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(255,255,255,0.10);
-    pointer-events: none;
+    height: auto;
+    background: rgba(255,255,255,.1);
     z-index: 1;
+}
+
+/* LUCIOLES */
+
+#fireflies {
+    z-index: 2;
 }
 
 /* TITRE HOMO-LUCIOLA */
@@ -61,138 +65,94 @@ body {
     display: block;
     width: 100%;
     height: auto;
-    pointer-events: none;
+}
+
+/* TRAÎNÉE LUMINEUSE */
+
+#light-trail {
+    z-index: 20;
 }
 
 /* BANDE ANNONCE */
-/* Agrandissement de 40 % */
-/* Double contour doré */
 
 #trailer-button {
     position: fixed;
     transform: translate(-50%, -50%);
     box-sizing: border-box;
 
-    width: 182px;
-    height: 91px;
-    padding: 8px;
+    width: 237px;
+    height: 118px;
 
     border: 1px solid var(--gold);
-    background: rgba(0,0,0,0.35);
+    background: rgba(0,0,0,.35);
     color: var(--gold);
 
-    font-family: inherit;
-    font-size: 19px;
-    font-weight: normal;
+    font: 19px Arial;
     letter-spacing: 1px;
-    line-height: 1.2;
-    text-align: center;
 
     cursor: pointer;
     z-index: 25;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    transition:
-        background 0.3s,
-        box-shadow 0.3s;
 }
 
-/* Deuxième contour */
-/* Espacement de 2 pixels */
+/* DOUBLE CONTOUR DORÉ */
 
-#trailer-button::after {
+#trailer-button:after {
     content: "";
     position: absolute;
-    inset: 2px;
+    inset: 5px;
     border: 1px solid var(--gold);
     pointer-events: none;
 }
 
 #trailer-button:hover {
-    background: rgba(0,0,0,0.70);
-    box-shadow: 0 0 18px rgba(230,200,105,0.35);
+    background: rgba(0,0,0,.7);
+    box-shadow: 0 0 18px #e6c86959;
 }
 
 /* ENCART FWB */
 
 #fwb-panel {
     position: fixed;
-
     display: grid;
     box-sizing: border-box;
 
-    padding: 12px 16px;
+    padding: 3px;
 
     border: 1px solid var(--ivory);
-    background: rgba(0,0,0,0.35);
+    background: rgba(0,0,0,.35);
     color: var(--ivory);
 
     width: max-content;
     max-width: 90vw;
 
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: normal;
-    line-height: 1.5;
-    letter-spacing: 0.25px;
-
     text-align: center;
-    cursor: default;
-    z-index: 25;
+    font-size: 12px;
+    line-height: 1.5;
 
-    transition:
-        background 0.35s,
-        box-shadow 0.35s;
+    z-index: 25;
 }
 
-.fwb-logo-container,
+#fwb-panel canvas,
 .fwb-text {
     grid-area: 1 / 1;
+    position: static;
+    transition: opacity .35s;
 }
 
-/* LOGO FWB AGRANDI ET ÉTIRÉ */
-
-.fwb-logo-container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    opacity: 1;
-    transition: opacity 0.35s ease;
+#fwb-panel canvas {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 120px;
+    pointer-events: none;
 }
-
-.fwb-logo {
-    width: 130px;
-    height: 90px;
-
-    background: var(--ivory);
-
-    -webkit-mask-image: url("FWB_Logo_Verti_Noir.png");
-    -webkit-mask-size: 100% 100%;
-    -webkit-mask-position: center;
-    -webkit-mask-repeat: no-repeat;
-
-    mask-image: url("FWB_Logo_Verti_Noir.png");
-    mask-mode: alpha;
-    mask-size: 100% 100%;
-    mask-position: center;
-    mask-repeat: no-repeat;
-}
-
-/* TEXTE FWB */
 
 .fwb-text {
     opacity: 0;
-
     display: flex;
     flex-direction: column;
-    align-items: center;
     justify-content: center;
-
-    transition: opacity 0.35s ease;
+    padding: 8px;
 }
 
 .fwb-text p {
@@ -203,16 +163,13 @@ body {
     margin-top: 9px;
 }
 
-/* APPARITION AU SURVOL */
-
 #fwb-panel:hover,
 #fwb-panel:focus-visible {
-    background: rgba(0,0,0,0.70);
-    box-shadow: 0 0 18px rgba(241,237,222,0.15);
+    background: rgba(0,0,0,.7);
 }
 
-#fwb-panel:hover .fwb-logo-container,
-#fwb-panel:focus-visible .fwb-logo-container {
+#fwb-panel:hover canvas,
+#fwb-panel:focus-visible canvas {
     opacity: 0;
 }
 
@@ -221,33 +178,14 @@ body {
     opacity: 1;
 }
 
-/* TRAÎNÉE LUMINEUSE */
-
-#light-trail {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 20;
-}
-
-@media (hover: hover) and (pointer: fine) {
-    body.light-active {
-        cursor: none;
-    }
-}
-
 /* BARRE DE NAVIGATION */
 
 header {
     position: fixed;
     top: 0;
-    left: 0;
     width: 100%;
-    background: rgba(0,0,0,0.10);
+    background: #0000001a;
     z-index: 30;
-    cursor: default;
 }
 
 .navigation {
@@ -268,38 +206,22 @@ header {
     height: 43px;
 
     flex-shrink: 0;
-    overflow: visible;
-
     display: flex;
     align-items: center;
-    justify-content: flex-start;
 }
 
 .logo {
     position: absolute;
-    left: var(--logo-offset);
-
     width: 73px;
     height: 73px;
 
     background: var(--gold);
 
-    -webkit-mask-image: url("_Logo_holu.png");
-    -webkit-mask-size: contain;
-    -webkit-mask-position: center;
-    -webkit-mask-repeat: no-repeat;
-
-    mask-image: url("_Logo_holu.png");
+    mask: url("_Logo_holu.png") center/contain no-repeat;
     mask-mode: luminance;
-    mask-size: contain;
-    mask-position: center;
-    mask-repeat: no-repeat;
 
     transform: rotate(-90deg);
-    clip-path: none;
 }
-
-/* LIENS DE NAVIGATION */
 
 nav {
     display: flex;
@@ -319,47 +241,33 @@ nav a {
     letter-spacing: 1px;
     white-space: nowrap;
 
-    transition: opacity 0.3s;
-    cursor: default;
+    cursor: pointer;
 }
 
 nav a:hover {
-    opacity: 0.5;
+    opacity: .5;
 }
 
 /* MENU DES LANGUES */
 
 .language-selector {
     position: relative;
-    flex-shrink: 0;
 }
 
-#language-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    gap: 7px;
-    padding: 5px 8px;
-
+#language-button,
+.language-option {
     background: transparent;
-    border: 1px solid rgba(230,200,105,0.45);
     color: var(--gold);
 
-    font-family: inherit;
-    font-size: 12px;
+    font: 12px Arial;
     letter-spacing: 1px;
 
     cursor: pointer;
-    transition: background 0.3s;
 }
 
-#language-button:hover {
-    background: rgba(0,0,0,0.35);
-}
-
-.language-arrow {
-    font-size: 10px;
+#language-button {
+    border: 1px solid #e6c86973;
+    padding: 5px 8px;
 }
 
 #language-menu {
@@ -368,50 +276,29 @@ nav a:hover {
     right: 0;
 
     min-width: 65px;
-    padding: 4px 0;
 
-    background: rgba(0,0,0,0.80);
+    background: #000c;
     border: 1px solid var(--gold);
 
-    box-shadow: 0 5px 20px rgba(0,0,0,0.25);
-    z-index: 50;
-}
-
-#language-menu[hidden] {
-    display: none;
+    padding: 4px 0;
 }
 
 .language-option {
     display: block;
     width: 100%;
     padding: 9px 12px;
-
-    border: none;
-    background: transparent;
-    color: var(--gold);
-
-    font-family: inherit;
-    font-size: 12px;
-    letter-spacing: 1px;
-    text-align: center;
-
-    cursor: pointer;
+    border: 0;
 }
 
-.language-option:hover,
-.language-option:focus-visible {
-    background: rgba(230,200,105,0.18);
-}
-
-.language-option[aria-current="true"] {
-    color: var(--ivory);
-    background: rgba(230,200,105,0.10);
+.language-option:hover {
+    background: #e6c86930;
 }
 
 /* FENÊTRE BANDE ANNONCE */
 
 #trailer-modal {
     box-sizing: border-box;
+
     width: min(85vw, 1100px);
     max-width: 94vw;
     max-height: 90vh;
@@ -421,48 +308,37 @@ nav a:hover {
     background: black;
     border: 1px solid var(--gold);
     color: var(--ivory);
-
-    box-shadow: 0 0 40px rgba(0,0,0,0.8);
-    cursor: default;
 }
 
 #trailer-modal::backdrop {
-    background: rgba(0,0,0,0.85);
+    background: #000d;
 }
 
 .modal-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     padding: 14px 20px;
-    border-bottom: 1px solid rgba(230,200,105,0.35);
 }
 
 .modal-title {
-    margin: 0;
-    color: var(--ivory);
-
     font-size: 13px;
     font-weight: normal;
     letter-spacing: 2px;
 }
 
 #close-trailer {
-    background: transparent;
-    border: none;
+    background: none;
+    border: 0;
     color: var(--gold);
 
     font-size: 28px;
-    line-height: 1;
     cursor: pointer;
 }
 
 .video-container {
     position: relative;
-    width: 100%;
     aspect-ratio: 16 / 9;
-    background: black;
 }
 
 .video-container iframe {
@@ -470,7 +346,22 @@ nav a:hover {
     inset: 0;
     width: 100%;
     height: 100%;
-    border: none;
+    border: 0;
+}
+
+/* CURSEUR INVISIBLE */
+
+@media (hover: hover) and (pointer: fine) {
+
+    body {
+        cursor: none;
+    }
+
+    header,
+    #fwb-panel,
+    dialog {
+        cursor: default;
+    }
 }
 
 /* ADAPTATION AUX ÉCRANS */
@@ -490,8 +381,8 @@ nav a:hover {
 @media (max-width: 700px) {
 
     :root {
-        --left-axis: 10%;
         --title-width: 60%;
+
         --title-top: max(
             calc(50vh - 100px),
             calc(var(--nav-bottom) + 110px)
@@ -499,14 +390,10 @@ nav a:hover {
     }
 
     .navigation {
-        min-height: 43px;
-        padding: 5px 3% 5px var(--left-axis);
+        padding: 5px 3% 5px 10%;
     }
 
-    .logo-container {
-        width: 43px;
-    }
-
+    .logo-container,
     .logo {
         width: 43px;
         height: 43px;
@@ -521,26 +408,14 @@ nav a:hover {
         letter-spacing: 0;
     }
 
-    #language-button {
-        font-size: 10px;
-        padding: 4px 6px;
-    }
-
     #trailer-button {
-        width: 154px;
-        height: 84px;
+        width: 200px;
+        height: 100px;
         font-size: 16px;
     }
 
     #fwb-panel {
-        padding: 10px 12px;
         font-size: 10px;
-        letter-spacing: 0;
-    }
-
-    .fwb-logo {
-        width: 96px;
-        height: 69px;
     }
 
     #trailer-modal {
@@ -561,20 +436,28 @@ nav a:hover {
        src="_Boucleflash_lucio_Fonk.mov">
 </video>
 
-<div id="video-veil" aria-hidden="true"></div>
+<div id="video-veil"></div>
+
+<!-- LUCIOLES -->
+
+<canvas id="fireflies"
+        aria-hidden="true">
+</canvas>
 
 <!-- TITRE PRINCIPAL -->
 
 <div id="title-group">
+
     <img id="wordmark"
          src="homo-luciola-wordmark-gold-ivory-v3.svg"
          alt="Homo-Luciola">
+
 </div>
 
 <!-- BANDE ANNONCE -->
 
-<button id="trailer-button" type="button">
-    <span>Bande<br>annonce</span>
+<button id="trailer-button">
+    Bande<br>annonce
 </button>
 
 <!-- ENCART FWB -->
@@ -583,9 +466,9 @@ nav a:hover {
      tabindex="0"
      aria-label="Soutiens de la Fédération Wallonie-Bruxelles">
 
-    <div class="fwb-logo-container" aria-hidden="true">
-        <div class="fwb-logo"></div>
-    </div>
+    <canvas id="fwb-logo"
+            aria-hidden="true">
+    </canvas>
 
     <div class="fwb-text">
 
@@ -600,13 +483,16 @@ nav a:hover {
         </p>
 
     </div>
+
 </div>
 
 <!-- TRAÎNÉE LUMINEUSE -->
 
-<canvas id="light-trail" aria-hidden="true"></canvas>
+<canvas id="light-trail"
+        aria-hidden="true">
+</canvas>
 
-<!-- NAVIGATION -->
+<!-- BARRE DE NAVIGATION -->
 
 <header id="navigation-bar">
 
@@ -633,47 +519,12 @@ nav a:hover {
             <div class="language-selector">
 
                 <button id="language-button"
-                        type="button"
-                        aria-label="Choisir la langue"
                         aria-expanded="false"
                         aria-controls="language-menu">
-
-                    <span>FR</span>
-                    <span class="language-arrow">▾</span>
-
+                    FR ▾
                 </button>
 
-                <div id="language-menu" hidden>
-
-                    <button class="language-option"
-                            data-lang="fr"
-                            aria-current="true">FR</button>
-
-                    <button class="language-option"
-                            data-lang="en">EN</button>
-
-                    <button class="language-option"
-                            data-lang="es">ES</button>
-
-                    <button class="language-option"
-                            data-lang="it">IT</button>
-
-                    <button class="language-option"
-                            data-lang="pt">PT</button>
-
-                    <button class="language-option"
-                            data-lang="zh">ZH</button>
-
-                    <button class="language-option"
-                            data-lang="ar">AR</button>
-
-                    <button class="language-option"
-                            data-lang="hi">HI</button>
-
-                    <button class="language-option"
-                            data-lang="bn">BN</button>
-
-                </div>
+                <div id="language-menu" hidden></div>
 
             </div>
 
@@ -685,18 +536,16 @@ nav a:hover {
 
 <!-- FENÊTRE VIDÉO -->
 
-<dialog id="trailer-modal"
-        aria-labelledby="trailer-title">
+<dialog id="trailer-modal">
 
     <div class="modal-header">
 
-        <h2 class="modal-title" id="trailer-title">
+        <h2 class="modal-title">
             HOMO-LUCIOLA — Bande-annonce
         </h2>
 
         <button id="close-trailer"
-                type="button"
-                aria-label="Fermer la bande-annonce">
+                aria-label="Fermer">
             ×
         </button>
 
@@ -705,9 +554,8 @@ nav a:hover {
     <div class="video-container">
 
         <iframe id="trailer-player"
-                title="Homo-Luciola — Bande-annonce"
+                title="Bande-annonce"
                 allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                referrerpolicy="strict-origin-when-cross-origin"
                 allowfullscreen>
         </iframe>
 
@@ -719,42 +567,92 @@ nav a:hover {
 
 /* ÉLÉMENTS PRINCIPAUX */
 
-const video =
-    document.getElementById("background-video");
+const $ = id => document.getElementById(id);
 
-const header =
-    document.getElementById("navigation-bar");
-
-const wordmark =
-    document.getElementById("wordmark");
-
-const trailerButton =
-    document.getElementById("trailer-button");
-
-const fwbPanel =
-    document.getElementById("fwb-panel");
-
-const languageButton =
-    document.getElementById("language-button");
-
-const languageMenu =
-    document.getElementById("language-menu");
-
-const trailerModal =
-    document.getElementById("trailer-modal");
-
-const trailerPlayer =
-    document.getElementById("trailer-player");
-
-const closeTrailer =
-    document.getElementById("close-trailer");
+const video = $("background-video");
+const header = $("navigation-bar");
+const wordmark = $("wordmark");
+const panel = $("fwb-panel");
+const logo = $("fwb-logo");
+const button = $("trailer-button");
+const lang = $("language-button");
+const menu = $("language-menu");
+const modal = $("trailer-modal");
+const player = $("trailer-player");
 
 let navBottom = 43;
-let trailerOpen = false;
+let opened = false;
+let wasPlaying = false;
 
-/* ALIGNEMENT AUTOMATIQUE DES ENCARTS */
+/* LOGO FWB */
 
-function updateLayout() {
+const image = new Image();
+
+image.src = "FWB_Logo_Verti_Noir.webp";
+
+image.onload = layout;
+
+function drawLogo() {
+
+    if (!image.complete || !image.naturalWidth) return;
+
+    const w = logo.clientWidth;
+    const h = logo.clientHeight;
+    const d = devicePixelRatio || 1;
+
+    logo.width = Math.round(w * d);
+    logo.height = Math.round(h * d);
+
+    const c = logo.getContext("2d");
+
+    c.scale(d, d);
+
+    const sw = 1181;
+    const sh = 1124;
+    const split = 840;
+
+    const textH = h * .27;
+    const gap = 3;
+
+    const scale = Math.min(
+        w / 890,
+        (h - textH - gap) / 735
+    );
+
+    const symbolW = 890 * scale;
+    const symbolH = 735 * scale;
+
+    /* Symbole FWB sans déformation */
+
+    c.drawImage(
+        image,
+        145, 0, 890, 735,
+        (w - symbolW) / 2,
+        0,
+        symbolW,
+        symbolH
+    );
+
+    /* Texte FWB élargi */
+
+    c.drawImage(
+        image,
+        0, split,
+        sw, sh - split,
+        0, h - textH,
+        w, textH
+    );
+
+    /* Recoloration en ivoire */
+
+    c.globalCompositeOperation = "source-in";
+    c.fillStyle = "#F1EDDE";
+    c.fillRect(0, 0, w, h);
+}
+
+/* ALIGNEMENT DES ENCARTS */
+
+function layout() {
 
     navBottom =
         header.getBoundingClientRect().bottom;
@@ -764,342 +662,367 @@ function updateLayout() {
         navBottom + "px"
     );
 
-    const titleRect =
+    const t =
         wordmark.getBoundingClientRect();
 
-    const languageRect =
-        languageButton.getBoundingClientRect();
+    const p =
+        document.querySelector("nav a")
+                .getBoundingClientRect();
 
-    /* Bande annonce centrée horizontalement
-       par rapport au titre */
+    const l =
+        lang.getBoundingClientRect();
 
-    trailerButton.style.left =
-        (titleRect.left + titleRect.width / 2) + "px";
+    /* Centrage de la bande annonce */
 
-    /* Centrage vertical entre navigation et titre */
+    button.style.left =
+        t.left + t.width / 2 + "px";
 
-    trailerButton.style.top =
-        ((navBottom + titleRect.top) / 2) + "px";
+    button.style.top =
+        (navBottom + t.top) / 2 + "px";
 
-    /* FWB : alignement sur le bord droit
-       du sélecteur de langues */
+    /* Alignement FWB sur Présentation */
 
-    fwbPanel.style.right =
-        (window.innerWidth - languageRect.right) + "px";
+    panel.style.left =
+        p.left + "px";
 
-    /* FWB : alignement inférieur
-       sur le titre Homo-Luciola */
+    panel.style.width =
+        Math.min(
+            360,
+            Math.max(1, l.right - p.left)
+        ) + "px";
 
-    fwbPanel.style.bottom =
-        (window.innerHeight - titleRect.bottom) + "px";
+    /* Alignement inférieur avec Homo-Luciola */
 
-    /* Sur téléphone, éviter le chevauchement
-       entre le titre et l'encart FWB */
+    panel.style.bottom =
+        innerHeight - t.bottom + "px";
 
-    if (window.innerWidth <= 700) {
+    /* Adaptation aux petits écrans */
 
-        const panelRect =
-            fwbPanel.getBoundingClientRect();
+    if (
+        innerWidth <= 700 ||
+        panel.getBoundingClientRect().left < t.right
+    ) {
 
-        if (
-            panelRect.left < titleRect.right &&
-            panelRect.top < titleRect.bottom
-        ) {
+        panel.style.left = "auto";
 
-            fwbPanel.style.bottom =
-                Math.max(
-                    10,
-                    window.innerHeight -
-                    titleRect.bottom -
-                    panelRect.height -
-                    20
-                ) + "px";
-        }
+        panel.style.right =
+            Math.max(
+                10,
+                innerWidth - l.right
+            ) + "px";
+
+        panel.style.width =
+            Math.min(
+                320,
+                innerWidth * .8
+            ) + "px";
+
+        panel.style.bottom =
+            Math.max(
+                10,
+                innerHeight -
+                t.bottom -
+                panel.offsetHeight -
+                20
+            ) + "px";
     }
+
+    drawLogo();
 }
-
-window.addEventListener("load", updateLayout);
-window.addEventListener("resize", updateLayout);
-wordmark.addEventListener("load", updateLayout);
-
-if (typeof ResizeObserver !== "undefined") {
-
-    const layoutObserver =
-        new ResizeObserver(updateLayout);
-
-    layoutObserver.observe(header);
-    layoutObserver.observe(wordmark);
-    layoutObserver.observe(languageButton);
-}
-
-updateLayout();
 
 /* MENU DES LANGUES */
-/* Traductions provisoirement désactivées */
+/* Traductions désactivées */
 
-function closeLanguageMenu(returnFocus = false) {
+for (const s of [
+    "FR", "EN", "ES",
+    "IT", "PT", "ZH",
+    "AR", "HI", "BN"
+]) {
 
-    languageMenu.hidden = true;
+    const b =
+        document.createElement("button");
 
-    languageButton.setAttribute(
+    b.className = "language-option";
+    b.textContent = s;
+
+    b.onclick = () => {
+        closeMenu();
+        lang.focus();
+    };
+
+    menu.append(b);
+}
+
+function closeMenu() {
+
+    menu.hidden = true;
+
+    lang.setAttribute(
         "aria-expanded",
         "false"
     );
-
-    if (returnFocus) languageButton.focus();
 }
 
-languageButton.addEventListener("click", () => {
+lang.onclick = () => {
 
-    const opening = languageMenu.hidden;
+    menu.hidden = !menu.hidden;
 
-    languageMenu.hidden = !opening;
-
-    languageButton.setAttribute(
+    lang.setAttribute(
         "aria-expanded",
-        String(opening)
+        String(!menu.hidden)
     );
-});
+};
 
-document.querySelectorAll(".language-option")
-    .forEach(option => {
+document.addEventListener("click", e => {
 
-        option.addEventListener("click", () => {
-
-            closeLanguageMenu(true);
-        });
-    });
-
-document.addEventListener("click", event => {
-
-    if (!event.target.closest(".language-selector")) {
-        closeLanguageMenu();
+    if (!e.target.closest(".language-selector")) {
+        closeMenu();
     }
 });
 
-document.addEventListener("keydown", event => {
+document.addEventListener("keydown", e => {
 
-    if (
-        event.key === "Escape" &&
-        !languageMenu.hidden
-    ) {
-        closeLanguageMenu(true);
+    if (e.key === "Escape") {
+        closeMenu();
     }
 });
 
 /* VIDÉO DE FOND À 20 % */
 
-video.defaultPlaybackRate = 0.20;
-video.playbackRate = 0.20;
+video.defaultPlaybackRate = .2;
+video.playbackRate = .2;
 
-video.addEventListener("loadedmetadata", () => {
-    video.playbackRate = 0.20;
-});
+video.addEventListener(
+    "loadedmetadata",
+    () => video.playbackRate = .2
+);
 
-/* PARAMÈTRES DE LA TRAÎNÉE */
+/* =========================================
+   PARAMÈTRES DES LUCIOLES
+========================================= */
 
-const canvas =
-    document.getElementById("light-trail");
+const firefliesEnabled = true;
 
-const ctx =
-    canvas.getContext("2d");
+const fireflyCount = 30;
+
+/* =========================================
+   PARAMÈTRES DE LA TRAÎNÉE LUMINEUSE
+========================================= */
 
 const duration = 2000;
-const initialDiameter = 40;
-const initialOpacity = 0.85;
+const initialDiameter = 55;
+const initialOpacity = .7;
 const spacing = 1.5;
+
+const canvas = $("light-trail");
+const ctx = canvas.getContext("2d");
+
+const fc = $("fireflies");
+const fx = fc.getContext("2d");
 
 let trail = [];
 let previous = null;
-let remainingDistance = 0;
-let lastMovement = 0;
+let remaining = 0;
 
-/* CANVAS */
+const random = (a, b) =>
+    a + Math.random() * (b - a);
 
-function resizeCanvas() {
+/* CRÉATION DES LUCIOLES */
 
-    const ratio =
-        window.devicePixelRatio || 1;
+const flies = Array.from(
+    {length: fireflyCount},
+    () => ({
 
-    canvas.width =
-        Math.round(window.innerWidth * ratio);
+        x: Math.random(),
+        y: Math.random(),
 
-    canvas.height =
-        Math.round(window.innerHeight * ratio);
+        phase: random(0, 6.28),
 
-    ctx.setTransform(
-        ratio, 0, 0, ratio, 0, 0
-    );
+        speed: random(.5, 1.5),
+
+        r: random(4, 10),
+
+        pulse: random(.6, 1.5)
+
+    })
+);
+
+/* ADAPTATION DES CANVAS */
+
+function resize() {
+
+    const d = devicePixelRatio || 1;
+
+    for (const [c, g] of [
+        [canvas, ctx],
+        [fc, fx]
+    ]) {
+
+        c.width =
+            Math.round(innerWidth * d);
+
+        c.height =
+            Math.round(innerHeight * d);
+
+        g.setTransform(
+            d, 0, 0, d, 0, 0
+        );
+    }
 
     trail = [];
     previous = null;
-    remainingDistance = 0;
+    remaining = 0;
 
-    updateLayout();
+    layout();
 }
-
-resizeCanvas();
 
 window.addEventListener(
     "resize",
-    resizeCanvas
+    resize
 );
 
-/* TEXTURE LUMINEUSE DIFFUSE */
+window.addEventListener(
+    "load",
+    resize
+);
 
-/*
-   Diamètre initial : 40 pixels.
-   Point chaud central très discret.
-   Diffusion radiale douce.
-   Grain fin et homogène.
-   Aucune particule dispersée.
-*/
+wordmark.addEventListener(
+    "load",
+    layout
+);
 
-const textureSize = 128;
-const grainTextures = [];
+/* =========================================
+   TEXTURE DIFFUSE DE LA TRAÎNÉE
+========================================= */
 
-for (let variant = 0; variant < 12; variant++) {
+const textures = [];
 
-    const texture =
+for (let k = 0; k < 8; k++) {
+
+    const t =
         document.createElement("canvas");
 
-    texture.width = textureSize;
-    texture.height = textureSize;
+    t.width = t.height = 128;
 
-    const textureCtx =
-        texture.getContext("2d");
+    const g =
+        t.getContext("2d");
 
-    const imageData =
-        textureCtx.createImageData(
-            textureSize,
-            textureSize
-        );
+    const im =
+        g.createImageData(128, 128);
 
-    const center = textureSize / 2;
+    for (let y = 0; y < 128; y++) {
 
-    for (let y = 0; y < textureSize; y++) {
+        for (let x = 0; x < 128; x++) {
 
-        for (let x = 0; x < textureSize; x++) {
+            const r =
+                Math.hypot(
+                    x - 63.5,
+                    y - 63.5
+                ) / 64;
 
-            const dx =
-                (x - center) / center;
+            const i =
+                (y * 128 + x) * 4;
 
-            const dy =
-                (y - center) / center;
+            if (r >= 1) continue;
 
-            const distance =
-                Math.hypot(dx, dy);
+            /* Diffusion radiale douce */
 
-            const index =
-                (y * textureSize + x) * 4;
-
-            if (distance >= 1) continue;
-
-            /* Diffusion radiale progressive */
-
-            const diffusion =
-                0.5 + 0.5 *
-                Math.cos(Math.PI * distance);
-
-            /* Point chaud très atténué */
-
-            const hotPoint =
-                0.025 *
-                Math.exp(
-                    -distance * distance * 18
+            const profile =
+                Math.pow(
+                    1 - r * r,
+                    1.8
                 );
 
-            /* Grain homogène et peu contrasté */
+            /* Ivoire et point chaud atténué */
 
-            const grain =
-                0.72 + Math.random() * 0.28;
+            im.data.set([
 
-            const opacity =
-                Math.min(
-                    1,
-                    diffusion * 0.24 + hotPoint
-                ) * grain;
+                241,
+                237,
+                222,
 
-            /* Couleur ivoire */
+                Math.round(
 
-            imageData.data[index] = 241;
-            imageData.data[index + 1] = 237;
-            imageData.data[index + 2] = 222;
+                    255 *
 
-            imageData.data[index + 3] =
-                Math.round(opacity * 255);
+                    (
+                        .15 * profile +
+
+                        .006 *
+                        Math.exp(-r * r * 18)
+                    )
+
+                    * random(.85, 1)
+                )
+
+            ], i);
         }
     }
 
-    textureCtx.putImageData(
-        imageData, 0, 0
-    );
+    g.putImageData(im, 0, 0);
 
-    grainTextures.push(texture);
+    textures.push(t);
 }
 
-/* CRÉATION DE LA TRAÎNÉE */
+/* INTERRUPTION DE LA TRAÎNÉE */
 
-function createTrailPoint(x, y, time) {
-
-    trail.push({
-
-        x: x,
-        y: y,
-        time: time,
-
-        texture: Math.floor(
-            Math.random() * grainTextures.length
-        )
-
-    });
-}
-
-/* INTERRUPTION */
-
-function stopTrail() {
+function stop() {
 
     previous = null;
-    remainingDistance = 0;
-
-    document.body.classList.remove(
-        "light-active"
-    );
+    remaining = 0;
 }
 
-/* MOUVEMENT DE LA SOURIS */
+/* DÉPLACEMENT DE LA SOURIS */
 
-window.addEventListener("pointermove", event => {
-
-    if (event.pointerType !== "mouse") return;
+window.addEventListener("pointermove", e => {
 
     if (
 
-        trailerOpen ||
+        e.pointerType !== "mouse" ||
 
-        event.clientY <= navBottom ||
+        opened ||
 
-        event.target.closest("#trailer-button") ||
+        e.clientY <= navBottom ||
 
-        event.target.closest("#fwb-panel") ||
-
-        event.target.closest(".language-selector")
+        e.target.closest(
+            "#trailer-button,#fwb-panel,header"
+        )
 
     ) {
 
-        stopTrail();
+        stop();
         return;
     }
 
-    const x = event.clientX;
-    const y = event.clientY;
+    const x = e.clientX;
+    const y = e.clientY;
     const now = performance.now();
+
+    function add(x, y, time) {
+
+        trail.push({
+
+            x,
+            y,
+            time,
+
+            texture: textures[
+                Math.floor(
+                    Math.random() *
+                    textures.length
+                )
+            ]
+
+        });
+    }
 
     if (!previous) {
 
+        add(x, y, now);
+
         previous = {
-            x: x,
-            y: y,
+            x,
+            y,
             time: now
         };
 
@@ -1109,48 +1032,43 @@ window.addEventListener("pointermove", event => {
     const dx = x - previous.x;
     const dy = y - previous.y;
 
-    const distance =
+    const d =
         Math.hypot(dx, dy);
 
-    if (distance === 0) return;
+    if (!d) return;
 
-    lastMovement = now;
+    for (
+        let p = spacing - remaining;
+        p <= d;
+        p += spacing
+    ) {
 
-    document.body.classList.add(
-        "light-active"
-    );
+        const f = p / d;
 
-    let position =
-        spacing - remainingDistance;
+        add(
 
-    while (position <= distance) {
+            previous.x + dx * f,
 
-        const ratio =
-            position / distance;
+            previous.y + dy * f,
 
-        const pointTime =
-            previous.time +
-            (now - previous.time) * ratio;
+            Math.max(
 
-        createTrailPoint(
+                now - 32,
 
-            previous.x + dx * ratio,
+                previous.time +
 
-            previous.y + dy * ratio,
+                (now - previous.time) * f
 
-            Math.max(now - 32, pointTime)
-
+            )
         );
-
-        position += spacing;
     }
 
-    remainingDistance =
-        (remainingDistance + distance) % spacing;
+    remaining =
+        (remaining + d) % spacing;
 
     previous = {
-        x: x,
-        y: y,
+        x,
+        y,
         time: now
     };
 
@@ -1162,197 +1080,328 @@ window.addEventListener("pointermove", event => {
 
 header.addEventListener(
     "pointerenter",
-    stopTrail
+    stop
 );
 
 document.documentElement.addEventListener(
     "pointerleave",
-    stopTrail
+    stop
 );
 
 window.addEventListener(
     "blur",
-    stopTrail
+    stop
 );
 
-/* ANIMATION DE LA TRAÎNÉE */
+/* =========================================
+   ANIMATION GÉNÉRALE
+========================================= */
+
+let last = performance.now();
 
 function animate(now) {
 
+    const dt =
+        Math.min(
+            .05,
+            (now - last) / 1000
+        );
+
+    last = now;
+
     ctx.clearRect(
-        0,
-        0,
-        window.innerWidth,
-        window.innerHeight
+        0, 0,
+        innerWidth,
+        innerHeight
     );
 
-    if (trailerOpen) {
-
-        requestAnimationFrame(animate);
-        return;
-    }
-
-    /* Retour du curseur normal à l'arrêt */
-
-    if (now - lastMovement > 120) {
-
-        document.body.classList.remove(
-            "light-active"
-        );
-    }
-
-    /* Disparition complète après deux secondes */
-
-    trail = trail.filter(
-
-        point =>
-            now - point.time < duration
-
+    fx.clearRect(
+        0, 0,
+        innerWidth,
+        innerHeight
     );
 
-    ctx.save();
+    if (!opened) {
 
-    ctx.beginPath();
+        /* TRAÎNÉE LUMINEUSE */
 
-    ctx.rect(
+        ctx.save();
 
-        0,
-        navBottom,
-        window.innerWidth,
+        ctx.beginPath();
 
-        Math.max(
+        ctx.rect(
+
             0,
-            window.innerHeight - navBottom
-        )
 
-    );
+            navBottom,
 
-    ctx.clip();
+            innerWidth,
 
-    ctx.globalCompositeOperation = "lighten";
-
-    for (const point of trail) {
-
-        const age =
-            Math.max(0, now - point.time);
-
-        const progress =
-            Math.min(1, age / duration);
-
-        const life =
-            1 - progress;
-
-        /* Diamètre : 40 px vers 0 px */
-
-        const diameter =
-            initialDiameter * life;
-
-        /* Luminosité : décroissance linéaire */
-
-        const opacity =
-            initialOpacity * life;
-
-        if (
-            diameter <= 0 ||
-            opacity <= 0
-        ) continue;
-
-        ctx.globalAlpha = opacity;
-
-        ctx.drawImage(
-
-            grainTextures[point.texture],
-
-            point.x - diameter / 2,
-
-            point.y - diameter / 2,
-
-            diameter,
-
-            diameter
+            Math.max(
+                0,
+                innerHeight - navBottom
+            )
 
         );
-    }
 
-    ctx.restore();
+        ctx.clip();
+
+        ctx.globalCompositeOperation =
+            "lighten";
+
+        trail = trail.filter(
+
+            p => now - p.time < duration
+
+        );
+
+        for (const p of trail) {
+
+            const life =
+
+                1 -
+
+                Math.max(
+                    0,
+                    now - p.time
+                ) / duration;
+
+            const d =
+                initialDiameter * life;
+
+            ctx.globalAlpha =
+                initialOpacity * life;
+
+            ctx.drawImage(
+
+                p.texture,
+
+                p.x - d / 2,
+
+                p.y - d / 2,
+
+                d,
+
+                d
+
+            );
+        }
+
+        ctx.restore();
+
+        /* =================================
+           ANIMATION DES LUCIOLES
+        ================================= */
+
+        if (firefliesEnabled) {
+
+            const t = now / 1000;
+
+            for (const f of flies) {
+
+                /* Déplacements organiques */
+
+                f.x +=
+
+                    dt * f.speed *
+
+                    (
+                        .009 *
+                        Math.sin(
+                            t * .31 + f.phase
+                        )
+
+                        +
+
+                        .004 *
+                        Math.sin(t * .17)
+                    );
+
+                f.y +=
+
+                    dt * f.speed *
+
+                    (
+                        .012 *
+                        Math.cos(
+                            t * .24 + f.phase
+                        )
+
+                        +
+
+                        .003 *
+                        Math.cos(t * .19)
+                    );
+
+                /* Réapparition hors écran */
+
+                if (f.x < -.03) f.x = 1.03;
+                if (f.x > 1.03) f.x = -.03;
+
+                if (f.y < -.03) f.y = 1.03;
+                if (f.y > 1.03) f.y = -.03;
+
+                const x =
+                    f.x * innerWidth;
+
+                const y =
+
+                    navBottom +
+
+                    f.y *
+
+                    (innerHeight - navBottom);
+
+                /* Pulsations indépendantes */
+
+                const a =
+
+                    .05 +
+
+                    .5 *
+
+                    Math.pow(
+
+                        .5 +
+
+                        .5 *
+
+                        Math.sin(
+                            t * f.pulse +
+                            f.phase
+                        ),
+
+                        4
+                    );
+
+                const r = f.r;
+
+                /* Halo diffus blanc ivoire */
+
+                const g =
+                    fx.createRadialGradient(
+
+                        x, y, 0,
+
+                        x, y, r
+
+                    );
+
+                g.addColorStop(
+
+                    0,
+
+                    `rgba(241,237,222,${a})`
+
+                );
+
+                g.addColorStop(
+
+                    .22,
+
+                    `rgba(241,237,222,${a * .55})`
+
+                );
+
+                g.addColorStop(
+
+                    1,
+
+                    "rgba(241,237,222,0)"
+
+                );
+
+                fx.fillStyle = g;
+
+                fx.fillRect(
+
+                    x - r,
+
+                    y - r,
+
+                    r * 2,
+
+                    r * 2
+
+                );
+            }
+        }
+    }
 
     requestAnimationFrame(animate);
 }
 
-requestAnimationFrame(animate);
-
 /* OUVERTURE DE LA BANDE ANNONCE */
 
-let backgroundWasPlaying = false;
+button.onclick = () => {
 
-trailerButton.addEventListener("click", () => {
+    closeMenu();
 
-    closeLanguageMenu();
+    opened = true;
 
-    trailerOpen = true;
+    stop();
 
-    stopTrail();
     trail = [];
 
-    canvas.style.visibility = "hidden";
-
-    backgroundWasPlaying = !video.paused;
+    wasPlaying = !video.paused;
 
     video.pause();
 
-    trailerModal.showModal();
+    modal.showModal();
 
-    trailerPlayer.src =
+    player.src =
         "https://www.youtube-nocookie.com/embed/cHj9Abdtr-w?autoplay=1&rel=0";
-});
+};
 
-/* FERMETURE */
+/* FERMETURE DE LA BANDE ANNONCE */
 
-closeTrailer.addEventListener("click", () => {
+$("close-trailer").onclick =
+    () => modal.close();
 
-    trailerModal.close();
-});
+modal.addEventListener("click", e => {
 
-trailerModal.addEventListener("click", event => {
+    if (e.target !== modal) return;
 
-    if (event.target !== trailerModal) return;
-
-    const rect =
-        trailerModal.getBoundingClientRect();
+    const r =
+        modal.getBoundingClientRect();
 
     if (
 
-        event.clientX < rect.left ||
+        e.clientX < r.left ||
 
-        event.clientX > rect.right ||
+        e.clientX > r.right ||
 
-        event.clientY < rect.top ||
+        e.clientY < r.top ||
 
-        event.clientY > rect.bottom
+        e.clientY > r.bottom
 
     ) {
 
-        trailerModal.close();
+        modal.close();
     }
 });
 
-trailerModal.addEventListener("close", () => {
+modal.addEventListener("close", () => {
 
-    trailerPlayer.removeAttribute("src");
+    player.removeAttribute("src");
 
-    trailerOpen = false;
+    opened = false;
 
-    canvas.style.visibility = "visible";
+    stop();
 
-    stopTrail();
-
-    if (backgroundWasPlaying) {
+    if (wasPlaying) {
 
         video.play().catch(() => {});
     }
 
-    trailerButton.focus();
+    button.focus();
 });
+
+/* INITIALISATION */
+
+resize();
+
+requestAnimationFrame(animate);
 
 </script>
 
