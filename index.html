@@ -48,7 +48,7 @@ body {
     z-index: 0;
 }
 
-/* VOILE BLANC À 5 % D'OPACITÉ */
+/* VOILE BLANC À 5 % */
 
 #video-veil {
     top: var(--nav-bottom);
@@ -110,6 +110,7 @@ body {
 }
 
 /* BANDE-ANNONCE */
+/* Opacité globale de 20 % au repos */
 
 #trailer-button {
     position: fixed;
@@ -128,10 +129,20 @@ body {
     justify-content: center;
     gap: 18px;
     z-index: 25;
-    transition: background .3s, box-shadow .3s;
+
+    opacity: .20;
+
+    transition:
+        opacity .35s,
+        background .3s,
+        box-shadow .3s;
 }
 
-#trailer-button:hover {
+/* Retour à l'apparence originale au survol */
+
+#trailer-button:hover,
+#trailer-button:focus-visible {
+    opacity: 1;
     background: rgba(0,0,0,.7);
     box-shadow: 0 0 18px #e6c86959;
 }
@@ -150,6 +161,7 @@ body {
 }
 
 /* ENCART FWB */
+/* Opacité globale de 20 % au repos */
 
 #fwb-panel {
     position: fixed;
@@ -164,7 +176,12 @@ body {
     font-size: 12px;
     line-height: 1.5;
     z-index: 25;
-    transition: background .35s;
+
+    opacity: .20;
+
+    transition:
+        opacity .35s,
+        background .35s;
 }
 
 .fwb-text {
@@ -205,8 +222,11 @@ body {
             hue-rotate(350deg);
 }
 
+/* Retour à l'apparence originale au survol */
+
 #fwb-panel:hover,
 #fwb-panel:focus-visible {
+    opacity: 1;
     background: rgba(0,0,0,.7);
 }
 
