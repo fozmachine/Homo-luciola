@@ -78,9 +78,7 @@ body {
     pointer-events: none;
 }
 
-/* SURTITRE IVOIRE */
-/* Caractères réduits de 25 % */
-/* Interligne réduit à 1.1 */
+/* SURTITRE IVOIRE SUR UNE SEULE LIGNE */
 
 #subtitle {
     position: absolute;
@@ -399,6 +397,7 @@ nav a:hover {
 /* ADAPTATION AUX ÉCRANS */
 
 @media (max-width: 1100px) {
+
     .navigation {
         padding-right: 3%;
         gap: 10px;
@@ -410,6 +409,7 @@ nav a:hover {
 }
 
 @media (max-width: 700px) {
+
     :root {
         --title-width: 60%;
         --title-top: max(
@@ -486,23 +486,19 @@ nav a:hover {
 <div id="title-group">
 
     <div id="subtitle"
-         aria-label="Danse verticale, pose longue photographique, mapping interactif et création sonore live.">
+         aria-label="Danse verticale, création sonore live, pose longue et mapping interactif.">
 
         <div class="subtitle-line">
             <span>Danse</span>
             <span>verticale,</span>
-            <span>pose</span>
-            <span>longue</span>
-            <span>photographique,</span>
-        </div>
-
-        <div class="subtitle-line">
-            <span>mapping</span>
-            <span>interactif</span>
-            <span>et</span>
             <span>création</span>
             <span>sonore</span>
-            <span>live.</span>
+            <span>live,</span>
+            <span>pose</span>
+            <span>longue</span>
+            <span>et</span>
+            <span>mapping</span>
+            <span>interactif.</span>
         </div>
 
     </div>
@@ -534,12 +530,15 @@ nav a:hover {
      aria-label="Soutiens de la Fédération Wallonie-Bruxelles">
 
     <div class="fwb-logo-container">
+
         <img id="fwb-logo"
              src="FWB_Logo_Verti_Noir.png"
              alt="Fédération Wallonie-Bruxelles">
+
     </div>
 
     <div class="fwb-text">
+
         <p>
             Bourse de recherche et d'expérimentation 2025<br>
             – commission des arts forains, du cirque et de la rue –
@@ -549,6 +548,7 @@ nav a:hover {
             Aide à la création 2026<br>
             – commission transversale de la culture en pluridisciplinaire
         </p>
+
     </div>
 
 </div>
@@ -668,6 +668,7 @@ document.body.style.setProperty(
 /* LOGO FWB */
 
 logo.addEventListener("error", () => {
+
     if (!logo.dataset.fallback) {
         logo.dataset.fallback = "true";
         logo.src = "FWB_Logo_Verti_Noir.webp";
@@ -679,17 +680,13 @@ if (logo.complete && !logo.naturalWidth) {
     logo.src = "FWB_Logo_Verti_Noir.webp";
 }
 
-/* AJUSTEMENT TYPOGRAPHIQUE DU SURTITRE */
+/* AJUSTEMENT DU SURTITRE SUR UNE SEULE LIGNE */
 
 const measureCanvas =
     document.createElement("canvas");
 
 const measureContext =
     measureCanvas.getContext("2d");
-
-/* Réduction de 25 % de la taille des caractères */
-
-const subtitleScale = .75;
 
 function fitSubtitle() {
 
@@ -698,40 +695,38 @@ function fitSubtitle() {
 
     if (!width) return;
 
-    const lines =
-        [...subtitle.querySelectorAll(".subtitle-line")];
+    const spans =
+        [...subtitle.querySelectorAll(".subtitle-line span")];
 
     const referenceSize = 100;
 
     measureContext.font =
         referenceSize + "px Arial";
 
-    const widths = lines.map(line => {
+    const textWidth = spans.reduce(
 
-        const spans =
-            [...line.querySelectorAll("span")];
+        (sum, span) =>
 
-        return spans.reduce(
-            (sum, span) =>
-                sum +
-                measureContext.measureText(
-                    span.textContent
-                ).width,
-            0
-        );
-    });
+            sum +
 
-    const longestLine =
-        Math.max(...widths);
+            measureContext.measureText(
+                span.textContent
+            ).width,
+
+        0
+    );
+
+    /* Réserve pour l'espacement entre les mots */
 
     const availableWidth =
-        width * .91;
+        width * .89;
+
+    /* Taille ajustée à la largeur de Homo-Luciola */
 
     const fontSize =
         referenceSize *
         availableWidth /
-        longestLine *
-        subtitleScale;
+        textWidth;
 
     subtitle.style.fontSize =
         fontSize + "px";
@@ -861,12 +856,14 @@ lang.onclick = () => {
 };
 
 document.addEventListener("click", e => {
+
     if (!e.target.closest(".language-selector")) {
         closeMenu();
     }
 });
 
 document.addEventListener("keydown", e => {
+
     if (e.key === "Escape") {
         closeMenu();
     }
@@ -917,7 +914,9 @@ const random = (a, b) =>
 /* CRÉATION DES LUCIOLES */
 
 const flies = Array.from(
+
     {length: fireflyCount},
+
     () => ({
         x: Math.random(),
         y: Math.random(),
@@ -1062,6 +1061,7 @@ function targetDiameter(y, inNavigation) {
 /* INTERRUPTION DE LA TRAÎNÉE */
 
 function stop() {
+
     previous = null;
     remaining = 0;
 }
@@ -1106,6 +1106,7 @@ window.addEventListener("pointermove", e => {
         currentDiameter = target;
 
         if (e.movementX || e.movementY) {
+
             add(
                 x,
                 y,
