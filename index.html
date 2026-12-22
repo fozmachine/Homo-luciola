@@ -157,9 +157,10 @@ body {
 }
 
 /* ENCART FWB */
-/* Opacité de 50 % au repos */
-/* Fade-in de 1 seconde */
-/* Puis basculement immédiat vers le texte */
+/* 50 % au repos */
+/* 100 % immédiatement au survol */
+/* Logo maintenu pendant 0,5 seconde */
+/* Passage direct au texte sans fondu */
 
 #fwb-panel {
     position: fixed;
@@ -175,16 +176,14 @@ body {
     line-height: 1.5;
     z-index: 25;
     opacity: .50;
-    transition:
-        opacity .35s ease,
-        background .35s ease;
+    transition: none;
 }
 
 .fwb-text {
     position: relative;
     padding: 8px;
     opacity: 0;
-    transition: opacity 0s;
+    transition: none;
 }
 
 .fwb-text p {
@@ -202,7 +201,7 @@ body {
     align-items: center;
     justify-content: center;
     opacity: 1;
-    transition: opacity 0s;
+    transition: none;
     pointer-events: none;
 }
 
@@ -218,31 +217,29 @@ body {
             hue-rotate(350deg);
 }
 
-/* FADE-IN DU LOGO EN 1 SECONDE */
+/* APPARITION IMMÉDIATE DU LOGO À 100 % */
 
 #fwb-panel:hover,
 #fwb-panel:focus-visible {
     opacity: 1;
     background: rgba(0,0,0,.7);
-    transition:
-        opacity 1s ease-in-out,
-        background 1s ease-in-out;
+    transition: none;
 }
 
-/* DISPARITION IMMÉDIATE DU LOGO APRÈS 1 SECONDE */
+/* DISPARITION DU LOGO APRÈS 0,5 SECONDE */
 
 #fwb-panel:hover .fwb-logo-container,
 #fwb-panel:focus-visible .fwb-logo-container {
     opacity: 0;
-    transition: opacity 0s linear 1s;
+    transition: opacity 0s linear .5s;
 }
 
-/* APPARITION IMMÉDIATE DU TEXTE */
+/* APPARITION DIRECTE DU TEXTE APRÈS 0,5 SECONDE */
 
 #fwb-panel:hover .fwb-text,
 #fwb-panel:focus-visible .fwb-text {
     opacity: 1;
-    transition: opacity 0s linear 1s;
+    transition: opacity 0s linear .5s;
 }
 
 /* BARRE DE NAVIGATION */
