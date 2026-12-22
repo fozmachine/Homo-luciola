@@ -217,8 +217,6 @@ body {
             hue-rotate(350deg);
 }
 
-/* APPARITION IMMÉDIATE DU LOGO À 100 % */
-
 #fwb-panel:hover,
 #fwb-panel:focus-visible {
     opacity: 1;
@@ -226,15 +224,11 @@ body {
     transition: none;
 }
 
-/* DISPARITION DU LOGO APRÈS 0,5 SECONDE */
-
 #fwb-panel:hover .fwb-logo-container,
 #fwb-panel:focus-visible .fwb-logo-container {
     opacity: 0;
     transition: opacity 0s linear .5s;
 }
-
-/* APPARITION DIRECTE DU TEXTE APRÈS 0,5 SECONDE */
 
 #fwb-panel:hover .fwb-text,
 #fwb-panel:focus-visible .fwb-text {
@@ -317,6 +311,31 @@ nav a {
 
 nav a:hover {
     opacity: .5;
+}
+
+/* TOGGLE SON ON / SON OFF */
+
+#sound-toggle {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: var(--gold);
+    font: 13px Arial, sans-serif;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    transition: opacity .3s;
+    flex-shrink: 0;
+    min-width: 70px;
+    text-align: center;
+}
+
+#sound-toggle:hover {
+    opacity: .5;
+}
+
+#sound-toggle:focus-visible {
+    outline: 1px solid var(--gold);
+    outline-offset: 4px;
 }
 
 /* MENU DES LANGUES */
@@ -460,6 +479,12 @@ nav a:hover {
         letter-spacing: 0;
     }
 
+    #sound-toggle {
+        font-size: 10px;
+        letter-spacing: 0;
+        min-width: 50px;
+    }
+
     #subtitle {
         bottom: calc(100% + 8px);
     }
@@ -497,6 +522,15 @@ nav a:hover {
        preload="auto"
        src="_Boucleflash_lucio_Fonk.mov">
 </video>
+
+<!-- BOUCLE SONORE INDÉPENDANTE -->
+<!-- Désactivée par défaut -->
+
+<audio id="ambient-sound"
+       src="_Boucle_SON_siteWeb.mp3"
+       preload="none"
+       loop>
+</audio>
 
 <div id="video-veil"></div>
 
@@ -594,6 +628,15 @@ nav a:hover {
 
         <nav>
 
+            <!-- TOGGLE SONORE -->
+
+            <button id="sound-toggle"
+                    type="button"
+                    aria-label="Activer le son"
+                    aria-pressed="false">
+                SON OFF
+            </button>
+
             <a href="#presentation">Présentation</a>
             <a href="#spectacle">Le spectacle</a>
             <a href="#equipe">Équipe</a>
@@ -672,9 +715,117 @@ const menu = $("language-menu");
 const modal = $("trailer-modal");
 const player = $("trailer-player");
 
+const audio = $("ambient-sound");
+const soundToggle = $("sound-toggle");
+
 let navBottom = 43;
 let opened = false;
 let wasPlaying = false;
+
+/* PARAMÈTRES SONORES */
+
+let soundEnabled = false;
+let soundRequest = 0;
+
+audio.volume = 1;
+audio.playbackRate = 1;
+audio.defaultPlaybackRate = 1;
+audio.loop = true;
+
+/* ACTUALISATION DU TOGGLE SONORE */
+
+function updateSoundToggle() {
+
+    soundToggle.textContent =
+        soundEnabled ? "SON ON" : "SON OFF";
+
+    soundToggle.setAttribute(
+        "aria-pressed",
+        String(soundEnabled)
+    );
+
+    soundToggle.setAttribute(
+        "aria-label",
+        soundEnabled
+            ? "Désactiver le son"
+            : "Activer le son"
+    );
+}
+
+/* LECTURE DE LA BOUCLE SONORE */
+
+async function playAmbientSound() {
+
+    if (!soundEnabled || opened) return;
+
+    const request = ++soundRequest;
+
+    try {
+
+        await audio.play();
+
+        if (!soundEnabled || opened) {
+            audio.pause();
+        }
+
+    } catch (error) {
+
+        if (request !== soundRequest) return;
+
+        if (error.name === "AbortError") return;
+
+        soundEnabled = false;
+
+        updateSoundToggle();
+
+        console.warn(
+            "Lecture sonore impossible :",
+            error
+        );
+    }
+}
+
+/* MISE EN PAUSE DE LA BOUCLE */
+
+function pauseAmbientSound() {
+
+    soundRequest++;
+
+    audio.pause();
+}
+
+/* ACTIVATION VOLONTAIRE DU SON */
+
+soundToggle.addEventListener("click", () => {
+
+    soundEnabled = !soundEnabled;
+
+    updateSoundToggle();
+
+    if (soundEnabled && !opened) {
+
+        playAmbientSound();
+
+    } else {
+
+        pauseAmbientSound();
+    }
+});
+
+/* GESTION DES ERREURS AUDIO */
+
+audio.addEventListener("error", () => {
+
+    soundEnabled = false;
+
+    pauseAmbientSound();
+
+    updateSoundToggle();
+
+    console.warn(
+        "Impossible de charger _Boucle_SON_siteWeb.mp3"
+    );
+});
 
 /* SUPPRESSION DU CURSEUR NATIF */
 
@@ -689,14 +840,19 @@ document.body.style.setProperty(
 /* LOGO FWB */
 
 logo.addEventListener("error", () => {
+
     if (!logo.dataset.fallback) {
+
         logo.dataset.fallback = "true";
+
         logo.src = "FWB_Logo_Verti_Noir.webp";
     }
 });
 
 if (logo.complete && !logo.naturalWidth) {
+
     logo.dataset.fallback = "true";
+
     logo.src = "FWB_Logo_Verti_Noir.webp";
 }
 
@@ -855,18 +1011,23 @@ lang.onclick = () => {
 };
 
 document.addEventListener("click", e => {
+
     if (!e.target.closest(".language-selector")) {
+
         closeMenu();
     }
 });
 
 document.addEventListener("keydown", e => {
+
     if (e.key === "Escape") {
+
         closeMenu();
     }
 });
 
 /* VIDÉO DE FOND À 20 % */
+/* La vitesse de la boucle sonore reste normale */
 
 video.defaultPlaybackRate = .2;
 video.playbackRate = .2;
@@ -1050,6 +1211,7 @@ for (let k = 0; k < 8; k++) {
 function targetDiameter(y, inNavigation) {
 
     if (inNavigation || y <= navBottom) {
+
         return navigationDiameter;
     }
 
@@ -1077,6 +1239,7 @@ function targetDiameter(y, inNavigation) {
 /* INTERRUPTION DE LA TRAÎNÉE */
 
 function stop() {
+
     previous = null;
     remaining = 0;
 }
@@ -1086,7 +1249,9 @@ function stop() {
 window.addEventListener("pointermove", e => {
 
     if (e.pointerType !== "mouse" || opened) {
+
         stop();
+
         return;
     }
 
@@ -1121,6 +1286,7 @@ window.addEventListener("pointermove", e => {
         currentDiameter = target;
 
         if (e.movementX || e.movementY) {
+
             add(
                 x,
                 y,
@@ -1212,6 +1378,7 @@ window.addEventListener("pointermove", e => {
     };
 
     if (trail.length > 10000) {
+
         trail = trail.slice(-10000);
     }
 });
@@ -1400,6 +1567,10 @@ button.onclick = () => {
 
     video.pause();
 
+    /* Suspension de la boucle sonore */
+
+    pauseAmbientSound();
+
     modal.showModal();
 
     player.src =
@@ -1424,6 +1595,7 @@ modal.addEventListener("click", e => {
         e.clientY < r.top ||
         e.clientY > r.bottom
     ) {
+
         modal.close();
     }
 });
@@ -1437,13 +1609,23 @@ modal.addEventListener("close", () => {
     stop();
 
     if (wasPlaying) {
+
         video.play().catch(() => {});
+    }
+
+    /* Reprise du son uniquement s'il était activé */
+
+    if (soundEnabled) {
+
+        playAmbientSound();
     }
 
     button.focus();
 });
 
 /* INITIALISATION */
+
+updateSoundToggle();
 
 resize();
 
