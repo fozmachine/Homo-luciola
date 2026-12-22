@@ -6,6 +6,7 @@
 <title>Homo-Luciola</title>
 
 <style>
+
 :root {
     --gold: #E6C869;
     --ivory: #F1EDDE;
@@ -15,14 +16,20 @@
     --title-top: calc(50vh - 100px);
 }
 
-html, body, body * {
+html,
+body,
+*,
+*::before,
+*::after {
     cursor: none !important;
 }
 
 body {
     margin: 0;
+    min-height: 100vh;
     background: black;
     font-family: Arial, sans-serif;
+    overflow: hidden;
 }
 
 /* VIDÉO DE FOND */
@@ -50,6 +57,8 @@ body {
     z-index: 1;
 }
 
+/* LUCIOLES */
+
 #fireflies {
     z-index: 2;
 }
@@ -71,11 +80,32 @@ body {
     pointer-events: none;
 }
 
-#light-trail {
-    z-index: 40;
+/* LIGNE DESCRIPTIVE */
+
+#subtitle {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    white-space: nowrap;
+    color: var(--ivory);
+    font-weight: normal;
+    font-size: 12px;
+    line-height: 1.3;
+    pointer-events: none;
 }
 
-/* BANDE ANNONCE */
+/* TRAÎNÉE LUMINEUSE */
+
+#light-trail {
+    z-index: 40;
+    opacity: .7;
+}
+
+/* BANDE-ANNONCE */
 
 #trailer-button {
     position: fixed;
@@ -92,14 +122,6 @@ body {
     text-align: center;
     z-index: 25;
     transition: background .3s, box-shadow .3s;
-}
-
-#trailer-button::after {
-    content: "";
-    position: absolute;
-    inset: 5px;
-    border: 1px solid var(--gold);
-    pointer-events: none;
 }
 
 #trailer-button:hover {
@@ -125,8 +147,6 @@ body {
     transition: background .35s;
 }
 
-/* Le texte détermine les dimensions du cadre */
-
 .fwb-text {
     position: relative;
     padding: 8px;
@@ -141,8 +161,6 @@ body {
 .fwb-text p + p {
     margin-top: 9px;
 }
-
-/* Logo dans ses proportions originales */
 
 .fwb-logo-container {
     position: absolute;
@@ -292,7 +310,7 @@ nav a:hover {
     background: #e6c86930;
 }
 
-/* FENÊTRE BANDE ANNONCE */
+/* FENÊTRE BANDE-ANNONCE */
 
 #trailer-modal {
     box-sizing: border-box;
@@ -307,6 +325,7 @@ nav a:hover {
 
 #trailer-modal::backdrop {
     background: rgba(0,0,0,.85);
+    cursor: none !important;
 }
 
 .modal-header {
@@ -364,7 +383,7 @@ nav a:hover {
         --title-width: 60%;
         --title-top: max(
             calc(50vh - 100px),
-            calc(var(--nav-bottom) + 130px)
+            calc(var(--nav-bottom) + 160px)
         );
     }
 
@@ -387,6 +406,10 @@ nav a:hover {
         letter-spacing: 0;
     }
 
+    #subtitle {
+        bottom: calc(100% + 8px);
+    }
+
     #trailer-button {
         width: 200px;
         height: 100px;
@@ -401,6 +424,7 @@ nav a:hover {
         width: 94vw;
     }
 }
+
 </style>
 </head>
 
@@ -424,12 +448,25 @@ nav a:hover {
 <!-- TITRE PRINCIPAL -->
 
 <div id="title-group">
+
+    <div id="subtitle"
+         aria-label="Danse verticale · Vidéo-mapping interactif · Performance in situ">
+
+        <span>Danse verticale</span>
+        <span>·</span>
+        <span>Vidéo-mapping interactif</span>
+        <span>·</span>
+        <span>Performance in situ</span>
+
+    </div>
+
     <img id="wordmark"
          src="homo-luciola-wordmark-gold-ivory-v3.svg"
          alt="Homo-Luciola">
+
 </div>
 
-<!-- BANDE ANNONCE -->
+<!-- BANDE-ANNONCE -->
 
 <button id="trailer-button" type="button">
     Bande<br>annonce
@@ -462,6 +499,7 @@ nav a:hover {
         </p>
 
     </div>
+
 </div>
 
 <!-- TRAÎNÉE LUMINEUSE -->
@@ -554,6 +592,7 @@ const $ = id => document.getElementById(id);
 const video = $("background-video");
 const header = $("navigation-bar");
 const wordmark = $("wordmark");
+const subtitle = $("subtitle");
 const panel = $("fwb-panel");
 const logo = $("fwb-logo");
 const button = $("trailer-button");
@@ -565,6 +604,20 @@ const player = $("trailer-player");
 let navBottom = 43;
 let opened = false;
 let wasPlaying = false;
+
+/* SUPPRESSION DU CURSEUR NATIF */
+
+document.documentElement.style.setProperty(
+    "cursor",
+    "none",
+    "important"
+);
+
+document.body.style.setProperty(
+    "cursor",
+    "none",
+    "important"
+);
 
 /* LOGO FWB */
 /* Compatibilité PNG et WEBP */
@@ -580,8 +633,65 @@ logo.addEventListener("error", () => {
 });
 
 if (logo.complete && !logo.naturalWidth) {
+
     logo.dataset.fallback = "true";
+
     logo.src = "FWB_Logo_Verti_Noir.webp";
+}
+
+/* AJUSTEMENT TYPOGRAPHIQUE DU SOUS-TITRE */
+
+const measureCanvas =
+    document.createElement("canvas");
+
+const measureContext =
+    measureCanvas.getContext("2d");
+
+function fitSubtitle() {
+
+    const width =
+        wordmark.getBoundingClientRect().width;
+
+    if (!width) return;
+
+    const spans =
+        [...subtitle.querySelectorAll("span")];
+
+    const referenceSize = 100;
+
+    measureContext.font =
+        referenceSize + "px Arial";
+
+    const totalWidth = spans.reduce(
+
+        (sum, span) =>
+
+            sum +
+
+            measureContext.measureText(
+                span.textContent
+            ).width,
+
+        0
+
+    );
+
+    /* Réserve pour les espaces entre les mots */
+
+    const availableWidth = width * .94;
+
+    const fontSize =
+
+        referenceSize *
+
+        availableWidth /
+
+        totalWidth;
+
+    subtitle.style.fontSize =
+        fontSize + "px";
+
+    subtitle.style.letterSpacing = "0px";
 }
 
 /* ALIGNEMENT DES ENCARTS */
@@ -596,8 +706,13 @@ function layout() {
         navBottom + "px"
     );
 
+    fitSubtitle();
+
     const t =
         wordmark.getBoundingClientRect();
+
+    const s =
+        subtitle.getBoundingClientRect();
 
     const p =
         document.querySelector("nav a")
@@ -606,13 +721,15 @@ function layout() {
     const l =
         lang.getBoundingClientRect();
 
-    /* Bande annonce centrée sur Homo-Luciola */
+    /* Bande-annonce centrée horizontalement */
 
     button.style.left =
         t.left + t.width / 2 + "px";
 
+    /* Centrage entre navigation et sous-titre */
+
     button.style.top =
-        (navBottom + t.top) / 2 + "px";
+        (navBottom + s.top) / 2 + "px";
 
     /* FWB aligné sur le P de Présentation */
 
@@ -624,7 +741,10 @@ function layout() {
     panel.style.width = "max-content";
 
     panel.style.maxWidth =
-        Math.max(1, innerWidth - p.left - 10) + "px";
+        Math.max(
+            1,
+            innerWidth - p.left - 10
+        ) + "px";
 
     /* Alignement inférieur avec Homo-Luciola */
 
@@ -638,17 +758,23 @@ function layout() {
         panel.style.left = "auto";
 
         panel.style.right =
-            Math.max(10, innerWidth - l.right) + "px";
+            Math.max(
+                10,
+                innerWidth - l.right
+            ) + "px";
 
         panel.style.maxWidth = "90vw";
 
         panel.style.bottom =
             Math.max(
+
                 10,
+
                 innerHeight -
                 t.bottom -
                 panel.offsetHeight -
                 20
+
             ) + "px";
     }
 }
@@ -670,7 +796,9 @@ for (const s of [
     b.textContent = s;
 
     b.onclick = () => {
+
         closeMenu();
+
         lang.focus();
     };
 
@@ -700,6 +828,7 @@ lang.onclick = () => {
 document.addEventListener("click", e => {
 
     if (!e.target.closest(".language-selector")) {
+
         closeMenu();
     }
 });
@@ -707,6 +836,7 @@ document.addEventListener("click", e => {
 document.addEventListener("keydown", e => {
 
     if (e.key === "Escape") {
+
         closeMenu();
     }
 });
@@ -724,35 +854,49 @@ video.addEventListener(
 /* PARAMÈTRES DES LUCIOLES */
 
 const firefliesEnabled = true;
+
 const fireflyCount = 60;
 
-/* PARAMÈTRES DE LA TRAÎNÉE */
+/* PARAMÈTRES DE LA TRAÎNÉE LUMINEUSE */
 
 const duration = 3000;
-const initialDiameter = 100;
-const initialOpacity = .60;
+
+const initialDiameter = 80;
+
+const initialOpacity = .70;
+
 const spacing = 1.5;
 
 const canvas = $("light-trail");
+
 const ctx = canvas.getContext("2d");
 
 const fc = $("fireflies");
+
 const fx = fc.getContext("2d");
 
+canvas.style.opacity = initialOpacity;
+
 let trail = [];
+
 let previous = null;
+
 let remaining = 0;
 
 const random = (a, b) =>
+
     a + Math.random() * (b - a);
 
 /* CRÉATION DES LUCIOLES */
 
 const flies = Array.from(
+
     {length: fireflyCount},
+
     () => ({
 
         x: Math.random(),
+
         y: Math.random(),
 
         phase: random(0, Math.PI * 2),
@@ -773,8 +917,11 @@ function resize() {
     const d = devicePixelRatio || 1;
 
     for (const [c, g] of [
+
         [canvas, ctx],
+
         [fc, fx]
+
     ]) {
 
         c.width =
@@ -789,7 +936,9 @@ function resize() {
     }
 
     trail = [];
+
     previous = null;
+
     remaining = 0;
 
     layout();
@@ -816,6 +965,7 @@ if (typeof ResizeObserver !== "undefined") {
         new ResizeObserver(layout);
 
     observer.observe(header);
+
     observer.observe(wordmark);
 }
 
@@ -841,9 +991,13 @@ for (let k = 0; k < 8; k++) {
         for (let x = 0; x < 128; x++) {
 
             const r =
+
                 Math.hypot(
+
                     x - 63.5,
+
                     y - 63.5
+
                 ) / 64;
 
             const i =
@@ -854,15 +1008,21 @@ for (let k = 0; k < 8; k++) {
             /* Diffusion progressive */
 
             const profile =
+
                 Math.pow(
+
                     1 - r * r,
+
                     2.2
+
                 );
 
             /* Point chaud très discret */
 
             const hotPoint =
+
                 .003 *
+
                 Math.exp(-r * r * 18);
 
             /* Grain fin et homogène */
@@ -873,13 +1033,19 @@ for (let k = 0; k < 8; k++) {
             im.data.set([
 
                 241,
+
                 237,
+
                 222,
 
                 Math.round(
+
                     255 *
+
                     (.12 * profile + hotPoint) *
+
                     grain
+
                 )
 
             ], i);
@@ -896,6 +1062,7 @@ for (let k = 0; k < 8; k++) {
 function stop() {
 
     previous = null;
+
     remaining = 0;
 }
 
@@ -904,16 +1071,22 @@ function stop() {
 window.addEventListener("pointermove", e => {
 
     if (
+
         e.pointerType !== "mouse" ||
+
         opened
+
     ) {
 
         stop();
+
         return;
     }
 
     const x = e.clientX;
+
     const y = e.clientY;
+
     const now = performance.now();
 
     function add(x, y, time) {
@@ -921,14 +1094,21 @@ window.addEventListener("pointermove", e => {
         trail.push({
 
             x,
+
             y,
+
             time,
 
             texture: textures[
+
                 Math.floor(
+
                     Math.random() *
+
                     textures.length
+
                 )
+
             ]
 
         });
@@ -937,19 +1117,25 @@ window.addEventListener("pointermove", e => {
     if (!previous) {
 
         if (e.movementX || e.movementY) {
+
             add(x, y, now);
         }
 
         previous = {
+
             x,
+
             y,
+
             time: now
+
         };
 
         return;
     }
 
     const dx = x - previous.x;
+
     const dy = y - previous.y;
 
     const d =
@@ -958,9 +1144,13 @@ window.addEventListener("pointermove", e => {
     if (!d) return;
 
     for (
+
         let p = spacing - remaining;
+
         p <= d;
+
         p += spacing
+
     ) {
 
         const f = p / d;
@@ -987,9 +1177,13 @@ window.addEventListener("pointermove", e => {
         (remaining + d) % spacing;
 
     previous = {
+
         x,
+
         y,
+
         time: now
+
     };
 
     if (trail.length > 10000) {
@@ -1015,23 +1209,35 @@ let last = performance.now();
 function animate(now) {
 
     const dt =
+
         Math.min(
+
             .05,
+
             Math.max(0, now - last) / 1000
+
         );
 
     last = now;
 
     ctx.clearRect(
+
         0, 0,
+
         innerWidth,
+
         innerHeight
+
     );
 
     fx.clearRect(
+
         0, 0,
+
         innerWidth,
+
         innerHeight
+
     );
 
     if (!opened) {
@@ -1056,16 +1262,22 @@ function animate(now) {
                 1 -
 
                 Math.max(
+
                     0,
+
                     now - p.time
+
                 ) / duration;
 
-            /* Diamètre de 100 px vers 1 px */
+            /* Diamètre décroissant de 80 à 1 px */
 
             const d =
-                1 + (initialDiameter - 1) * life;
 
-            /* Extinction progressive */
+                1 +
+
+                (initialDiameter - 1) * life;
+
+            /* Extinction progressive en 3 secondes */
 
             ctx.globalAlpha = life;
 
@@ -1086,10 +1298,6 @@ function animate(now) {
 
         ctx.restore();
 
-        /* Limitation de l'opacité globale à 60 % */
-
-        canvas.style.opacity = initialOpacity;
-
         /* ANIMATION DES 60 LUCIOLES */
 
         if (firefliesEnabled) {
@@ -1105,15 +1313,21 @@ function animate(now) {
                     dt * f.speed *
 
                     (
+
                         .009 *
+
                         Math.sin(
+
                             t * .31 + f.phase
+
                         )
 
                         +
 
                         .004 *
+
                         Math.sin(t * .17)
+
                     );
 
                 f.y +=
@@ -1121,26 +1335,35 @@ function animate(now) {
                     dt * f.speed *
 
                     (
+
                         .012 *
+
                         Math.cos(
+
                             t * .24 + f.phase
+
                         )
 
                         +
 
                         .003 *
+
                         Math.cos(t * .19)
+
                     );
 
                 /* Réapparition hors écran */
 
                 if (f.x < -.03) f.x = 1.03;
+
                 if (f.x > 1.03) f.x = -.03;
 
                 if (f.y < -.03) f.y = 1.03;
+
                 if (f.y > 1.03) f.y = -.03;
 
                 const x =
+
                     f.x * innerWidth;
 
                 const y =
@@ -1166,11 +1389,15 @@ function animate(now) {
                         .5 *
 
                         Math.sin(
+
                             t * f.pulse +
+
                             f.phase
+
                         ),
 
                         4
+
                     );
 
                 const r = f.r;
@@ -1178,6 +1405,7 @@ function animate(now) {
                 /* Halo blanc ivoire */
 
                 const g =
+
                     fx.createRadialGradient(
 
                         x, y, 0,
@@ -1230,7 +1458,7 @@ function animate(now) {
     requestAnimationFrame(animate);
 }
 
-/* OUVERTURE DE LA BANDE ANNONCE */
+/* OUVERTURE DE LA BANDE-ANNONCE */
 
 button.onclick = () => {
 
@@ -1249,12 +1477,14 @@ button.onclick = () => {
     modal.showModal();
 
     player.src =
+
         "https://www.youtube-nocookie.com/embed/cHj9Abdtr-w?autoplay=1&rel=0";
 };
 
-/* FERMETURE DE LA BANDE ANNONCE */
+/* FERMETURE DE LA BANDE-ANNONCE */
 
 $("close-trailer").onclick =
+
     () => modal.close();
 
 modal.addEventListener("click", e => {
@@ -1262,6 +1492,7 @@ modal.addEventListener("click", e => {
     if (e.target !== modal) return;
 
     const r =
+
         modal.getBoundingClientRect();
 
     if (
