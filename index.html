@@ -18,11 +18,7 @@
     --title-top: calc(50vh - 100px);
 }
 
-html,
-body,
-*,
-*::before,
-*::after {
+html, body, *, *::before, *::after {
     cursor: none !important;
 }
 
@@ -82,20 +78,19 @@ body {
     pointer-events: none;
 }
 
-/* SURTITRE EN IVOIRE */
+/* SURTITRE IVOIRE */
+/* Caractères réduits de 25 % */
+/* Interligne réduit à 1.1 */
 
 #subtitle {
     position: absolute;
     bottom: calc(100% + 12px);
     left: 0;
     width: 100%;
-
     color: var(--ivory);
-
     font-weight: normal;
-    font-size: 12px;
-    line-height: 1.5;
-
+    font-size: 9px;
+    line-height: 1.1;
     pointer-events: none;
 }
 
@@ -120,28 +115,20 @@ body {
     position: fixed;
     transform: translate(-50%, -50%);
     box-sizing: border-box;
-
     width: 237px;
     height: 118px;
-
     border: 1px solid var(--gold);
     background: rgba(0,0,0,.35);
     color: var(--gold);
-
     font: 19px Arial;
     letter-spacing: 1px;
     line-height: 1.2;
-
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 18px;
-
     z-index: 25;
-
-    transition:
-        background .3s,
-        box-shadow .3s;
+    transition: background .3s, box-shadow .3s;
 }
 
 #trailer-button:hover {
@@ -153,16 +140,12 @@ body {
     text-align: center;
 }
 
-/* TRIANGLE DE LECTURE */
-
 .play-icon {
     width: 0;
     height: 0;
-
     border-top: 10px solid transparent;
     border-bottom: 10px solid transparent;
     border-left: 15px solid var(--gold);
-
     flex-shrink: 0;
 }
 
@@ -171,19 +154,15 @@ body {
 #fwb-panel {
     position: fixed;
     box-sizing: border-box;
-
     width: max-content;
     max-width: 90vw;
     padding: 3px;
-
     border: 1px solid var(--ivory);
     background: rgba(0,0,0,.35);
     color: var(--ivory);
-
     text-align: center;
     font-size: 12px;
     line-height: 1.5;
-
     z-index: 25;
     transition: background .35s;
 }
@@ -206,11 +185,9 @@ body {
 .fwb-logo-container {
     position: absolute;
     inset: 3px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     opacity: 1;
     transition: opacity .35s;
     pointer-events: none;
@@ -221,7 +198,6 @@ body {
     width: 100%;
     height: 100%;
     object-fit: contain;
-
     filter: brightness(0)
             invert(94%)
             sepia(10%)
@@ -252,34 +228,28 @@ header {
     top: 0;
     left: 0;
     width: 100%;
-
     background: rgba(0,0,0,.05);
-
     z-index: 30;
 }
 
 .navigation {
     min-height: 43px;
     padding: 0 5% 0 var(--left-axis);
-
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
 }
 
-/* LOGO INTERACTIF — RETOUR À L'ACCUEIL */
+/* LOGO INTERACTIF */
 
 .logo-container {
     position: relative;
     width: 100px;
     height: 43px;
-
     flex-shrink: 0;
-
     display: flex;
     align-items: center;
-
     text-decoration: none;
     transition: opacity .3s;
 }
@@ -297,17 +267,12 @@ header {
     position: absolute;
     width: 73px;
     height: 73px;
-
     background: var(--gold);
-
     -webkit-mask: url("_Logo_holu.png")
                   center/contain no-repeat;
-
     mask: url("_Logo_holu.png")
           center/contain no-repeat;
-
     mask-mode: luminance;
-
     transform: rotate(-90deg);
 }
 
@@ -315,7 +280,6 @@ nav {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-
     gap: 25px;
     margin-left: auto;
     flex-wrap: wrap;
@@ -324,11 +288,9 @@ nav {
 nav a {
     color: var(--gold);
     text-decoration: none;
-
     font-size: 13px;
     letter-spacing: 1px;
     white-space: nowrap;
-
     transition: opacity .3s;
 }
 
@@ -347,7 +309,6 @@ nav a:hover {
 .language-option {
     background: transparent;
     color: var(--gold);
-
     font: 12px Arial;
     letter-spacing: 1px;
 }
@@ -361,12 +322,9 @@ nav a:hover {
     position: absolute;
     top: calc(100% + 8px);
     right: 0;
-
     min-width: 65px;
-
     background: rgba(0,0,0,.8);
     border: 1px solid var(--gold);
-
     padding: 4px 0;
 }
 
@@ -389,13 +347,10 @@ nav a:hover {
 
 #trailer-modal {
     box-sizing: border-box;
-
     width: min(85vw, 1100px);
     max-width: 94vw;
     max-height: 90vh;
-
     padding: 0;
-
     background: black;
     border: 1px solid var(--gold);
     color: var(--ivory);
@@ -410,7 +365,6 @@ nav a:hover {
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     padding: 14px 20px;
     border-bottom: 1px solid #e6c86959;
 }
@@ -445,7 +399,6 @@ nav a:hover {
 /* ADAPTATION AUX ÉCRANS */
 
 @media (max-width: 1100px) {
-
     .navigation {
         padding-right: 3%;
         gap: 10px;
@@ -457,10 +410,8 @@ nav a:hover {
 }
 
 @media (max-width: 700px) {
-
     :root {
         --title-width: 60%;
-
         --title-top: max(
             calc(50vh - 100px),
             calc(var(--nav-bottom) + 160px)
@@ -528,8 +479,7 @@ nav a:hover {
 
 <!-- LUCIOLES -->
 
-<canvas id="fireflies"
-        aria-hidden="true"></canvas>
+<canvas id="fireflies" aria-hidden="true"></canvas>
 
 <!-- TITRE PRINCIPAL -->
 
@@ -569,8 +519,7 @@ nav a:hover {
         type="button"
         aria-label="Voir la bande-annonce">
 
-    <span class="play-icon"
-          aria-hidden="true"></span>
+    <span class="play-icon" aria-hidden="true"></span>
 
     <span class="trailer-label">
         Bande<br>annonce
@@ -585,15 +534,12 @@ nav a:hover {
      aria-label="Soutiens de la Fédération Wallonie-Bruxelles">
 
     <div class="fwb-logo-container">
-
         <img id="fwb-logo"
              src="FWB_Logo_Verti_Noir.png"
              alt="Fédération Wallonie-Bruxelles">
-
     </div>
 
     <div class="fwb-text">
-
         <p>
             Bourse de recherche et d'expérimentation 2025<br>
             – commission des arts forains, du cirque et de la rue –
@@ -603,15 +549,13 @@ nav a:hover {
             Aide à la création 2026<br>
             – commission transversale de la culture en pluridisciplinaire
         </p>
-
     </div>
 
 </div>
 
 <!-- TRAÎNÉE LUMINEUSE -->
 
-<canvas id="light-trail"
-        aria-hidden="true"></canvas>
+<canvas id="light-trail" aria-hidden="true"></canvas>
 
 <!-- NAVIGATION -->
 
@@ -623,8 +567,7 @@ nav a:hover {
            href="https://www.homoluciola.com/"
            aria-label="Homo-Luciola — Retour à l'accueil">
 
-            <div class="logo"
-                 aria-hidden="true"></div>
+            <div class="logo" aria-hidden="true"></div>
 
         </a>
 
@@ -715,34 +658,24 @@ let wasPlaying = false;
 /* SUPPRESSION DU CURSEUR NATIF */
 
 document.documentElement.style.setProperty(
-    "cursor",
-    "none",
-    "important"
+    "cursor", "none", "important"
 );
 
 document.body.style.setProperty(
-    "cursor",
-    "none",
-    "important"
+    "cursor", "none", "important"
 );
 
 /* LOGO FWB */
-/* Compatibilité PNG et WEBP */
 
 logo.addEventListener("error", () => {
-
     if (!logo.dataset.fallback) {
-
         logo.dataset.fallback = "true";
-
         logo.src = "FWB_Logo_Verti_Noir.webp";
     }
 });
 
 if (logo.complete && !logo.naturalWidth) {
-
     logo.dataset.fallback = "true";
-
     logo.src = "FWB_Logo_Verti_Noir.webp";
 }
 
@@ -753,6 +686,10 @@ const measureCanvas =
 
 const measureContext =
     measureCanvas.getContext("2d");
+
+/* Réduction de 25 % de la taille des caractères */
+
+const subtitleScale = .75;
 
 function fitSubtitle() {
 
@@ -775,15 +712,11 @@ function fitSubtitle() {
             [...line.querySelectorAll("span")];
 
         return spans.reduce(
-
             (sum, span) =>
-
                 sum +
-
                 measureContext.measureText(
                     span.textContent
                 ).width,
-
             0
         );
     });
@@ -795,12 +728,10 @@ function fitSubtitle() {
         width * .91;
 
     const fontSize =
-
         referenceSize *
-
         availableWidth /
-
-        longestLine;
+        longestLine *
+        subtitleScale;
 
     subtitle.style.fontSize =
         fontSize + "px";
@@ -863,8 +794,6 @@ function layout() {
     panel.style.bottom =
         innerHeight - t.bottom + "px";
 
-    /* Adaptation aux petits écrans */
-
     if (innerWidth <= 700) {
 
         panel.style.left = "auto";
@@ -879,14 +808,11 @@ function layout() {
 
         panel.style.bottom =
             Math.max(
-
                 10,
-
                 innerHeight -
                 t.bottom -
                 panel.offsetHeight -
                 20
-
             ) + "px";
     }
 }
@@ -908,9 +834,7 @@ for (const s of [
     b.textContent = s;
 
     b.onclick = () => {
-
         closeMenu();
-
         lang.focus();
     };
 
@@ -922,8 +846,7 @@ function closeMenu() {
     menu.hidden = true;
 
     lang.setAttribute(
-        "aria-expanded",
-        "false"
+        "aria-expanded", "false"
     );
 }
 
@@ -938,17 +861,13 @@ lang.onclick = () => {
 };
 
 document.addEventListener("click", e => {
-
     if (!e.target.closest(".language-selector")) {
-
         closeMenu();
     }
 });
 
 document.addEventListener("keydown", e => {
-
     if (e.key === "Escape") {
-
         closeMenu();
     }
 });
@@ -963,84 +882,49 @@ video.addEventListener(
     () => video.playbackRate = .2
 );
 
-/* =========================================
-   PARAMÈTRES DES LUCIOLES
-========================================= */
+/* PARAMÈTRES DES LUCIOLES */
 
 const firefliesEnabled = true;
-
 const fireflyCount = 78;
-
 const fireflyMinOpacity = .07;
-
 const fireflyMaxOpacity = .72;
 
-/* =========================================
-   PARAMÈTRES DE LA TRAÎNÉE LUMINEUSE
-========================================= */
+/* PARAMÈTRES DE LA TRAÎNÉE LUMINEUSE */
 
 const duration = 3000;
-
-/* Diamètre maximal sur le fond */
-
 const initialDiameter = 100;
-
-/* Diamètre maximal dans la navigation */
-
 const navigationDiameter = 50;
-
-/* Transition progressive entre les deux tailles */
-
 const transitionDistance = 35;
-
-/* Opacité maximale */
-
 const initialOpacity = .80;
-
 const spacing = 1.5;
 
 const canvas = $("light-trail");
-
 const ctx = canvas.getContext("2d");
 
 const fc = $("fireflies");
-
 const fx = fc.getContext("2d");
 
 canvas.style.opacity = initialOpacity;
 
 let trail = [];
-
 let previous = null;
-
 let remaining = 0;
-
 let currentDiameter = initialDiameter;
 
 const random = (a, b) =>
-
     a + Math.random() * (b - a);
 
 /* CRÉATION DES LUCIOLES */
 
 const flies = Array.from(
-
     {length: fireflyCount},
-
     () => ({
-
         x: Math.random(),
-
         y: Math.random(),
-
         phase: random(0, Math.PI * 2),
-
         speed: random(.5, 1.5),
-
         r: random(4, 10),
-
         pulse: random(.6, 1.5)
-
     })
 );
 
@@ -1051,11 +935,8 @@ function resize() {
     const d = devicePixelRatio || 1;
 
     for (const [c, g] of [
-
         [canvas, ctx],
-
         [fc, fx]
-
     ]) {
 
         c.width =
@@ -1064,36 +945,20 @@ function resize() {
         c.height =
             Math.round(innerHeight * d);
 
-        g.setTransform(
-            d, 0, 0, d, 0, 0
-        );
+        g.setTransform(d, 0, 0, d, 0, 0);
     }
 
     trail = [];
-
     previous = null;
-
     remaining = 0;
-
     currentDiameter = initialDiameter;
 
     layout();
 }
 
-window.addEventListener(
-    "resize",
-    resize
-);
-
-window.addEventListener(
-    "load",
-    resize
-);
-
-wordmark.addEventListener(
-    "load",
-    layout
-);
+window.addEventListener("resize", resize);
+window.addEventListener("load", resize);
+wordmark.addEventListener("load", layout);
 
 if (typeof ResizeObserver !== "undefined") {
 
@@ -1101,13 +966,10 @@ if (typeof ResizeObserver !== "undefined") {
         new ResizeObserver(layout);
 
     observer.observe(header);
-
     observer.observe(wordmark);
 }
 
-/* =========================================
-   TEXTURE TRÈS VAPOREUSE DE LA TRAÎNÉE
-========================================= */
+/* TEXTURE VAPOREUSE DE LA TRAÎNÉE */
 
 const textures = [];
 
@@ -1118,8 +980,7 @@ for (let k = 0; k < 8; k++) {
 
     t.width = t.height = 256;
 
-    const g =
-        t.getContext("2d");
+    const g = t.getContext("2d");
 
     const im =
         g.createImageData(256, 256);
@@ -1129,13 +990,9 @@ for (let k = 0; k < 8; k++) {
         for (let x = 0; x < 256; x++) {
 
             const r =
-
                 Math.hypot(
-
                     x - 127.5,
-
                     y - 127.5
-
                 ) / 128;
 
             const i =
@@ -1143,109 +1000,69 @@ for (let k = 0; k < 8; k++) {
 
             if (r >= 1) continue;
 
-            /* Diffusion radiale très progressive */
-
             const gaussian =
-
                 Math.exp(-3.2 * r * r);
 
-            /* Extinction douce à la périphérie */
-
             const edge =
-
-                Math.pow(
-
-                    1 - r * r,
-
-                    2
-
-                );
+                Math.pow(1 - r * r, 2);
 
             const profile =
-
                 gaussian * edge;
-
-            /* Grain presque imperceptible */
 
             const grain =
                 random(.97, 1);
 
-            /* Aucun point chaud ni contour marqué */
-
             im.data.set([
-
                 241,
-
                 237,
-
                 222,
-
                 Math.round(
-
                     255 *
-
                     .095 *
-
                     profile *
-
                     grain
-
                 )
-
             ], i);
         }
     }
 
     g.putImageData(im, 0, 0);
-
     textures.push(t);
 }
 
-/* =========================================
-   DIAMÈTRE ADAPTATIF DU HALO
-========================================= */
+/* DIAMÈTRE ADAPTATIF DU HALO */
 
 function targetDiameter(y, inNavigation) {
 
     if (inNavigation || y <= navBottom) {
-
         return navigationDiameter;
     }
 
-    /* Transition douce en sortant de la navigation */
-
     const distance = y - navBottom;
 
-    const progress = Math.max(
-
-        0,
-
-        Math.min(
-            1,
-            distance / transitionDistance
-        )
-
-    );
+    const progress =
+        Math.max(
+            0,
+            Math.min(
+                1,
+                distance / transitionDistance
+            )
+        );
 
     const smooth =
-
         progress *
         progress *
         (3 - 2 * progress);
 
     return navigationDiameter +
-
         (initialDiameter - navigationDiameter) *
-
         smooth;
 }
 
 /* INTERRUPTION DE LA TRAÎNÉE */
 
 function stop() {
-
     previous = null;
-
     remaining = 0;
 }
 
@@ -1253,62 +1070,34 @@ function stop() {
 
 window.addEventListener("pointermove", e => {
 
-    if (
-
-        e.pointerType !== "mouse" ||
-
-        opened
-
-    ) {
-
+    if (e.pointerType !== "mouse" || opened) {
         stop();
-
         return;
     }
 
     const x = e.clientX;
-
     const y = e.clientY;
-
     const now = performance.now();
 
     const inNavigation =
-
-        Boolean(
-            e.target.closest("header")
-        );
+        Boolean(e.target.closest("header"));
 
     const target =
-
-        targetDiameter(
-            y,
-            inNavigation
-        );
+        targetDiameter(y, inNavigation);
 
     function add(x, y, time, diameter) {
 
         trail.push({
-
             x,
-
             y,
-
             time,
-
             diameter,
-
             texture: textures[
-
                 Math.floor(
-
                     Math.random() *
-
                     textures.length
-
                 )
-
             ]
-
         });
     }
 
@@ -1317,7 +1106,6 @@ window.addEventListener("pointermove", e => {
         currentDiameter = target;
 
         if (e.movementX || e.movementY) {
-
             add(
                 x,
                 y,
@@ -1327,62 +1115,41 @@ window.addEventListener("pointermove", e => {
         }
 
         previous = {
-
             x,
-
             y,
-
             time: now,
-
             diameter: currentDiameter
-
         };
 
         return;
     }
 
     const dx = x - previous.x;
-
     const dy = y - previous.y;
-
-    const d =
-        Math.hypot(dx, dy);
+    const d = Math.hypot(dx, dy);
 
     if (!d) return;
 
-    /* Variation progressive du diamètre */
-
     const smoothing =
-
         1 - Math.exp(-d / 18);
 
     currentDiameter +=
-
         (target - currentDiameter) *
-
         smoothing;
-
-    /* Limitation dans la barre de navigation */
 
     if (inNavigation || y <= navBottom) {
 
-        currentDiameter = Math.min(
-
-            currentDiameter,
-
-            navigationDiameter
-
-        );
+        currentDiameter =
+            Math.min(
+                currentDiameter,
+                navigationDiameter
+            );
     }
 
     for (
-
         let p = spacing - remaining;
-
         p <= d;
-
         p += spacing
-
     ) {
 
         const f = p / d;
@@ -1394,42 +1161,28 @@ window.addEventListener("pointermove", e => {
             previous.y + dy * f;
 
         let diameter =
-
             previous.diameter +
-
             (currentDiameter - previous.diameter) *
-
             f;
 
         if (py <= navBottom) {
 
-            diameter = Math.min(
-
-                diameter,
-
-                navigationDiameter
-
-            );
+            diameter =
+                Math.min(
+                    diameter,
+                    navigationDiameter
+                );
         }
 
         add(
-
             px,
-
             py,
-
             Math.max(
-
                 now - 32,
-
                 previous.time +
-
                 (now - previous.time) * f
-
             ),
-
             diameter
-
         );
     }
 
@@ -1437,71 +1190,43 @@ window.addEventListener("pointermove", e => {
         (remaining + d) % spacing;
 
     previous = {
-
         x,
-
         y,
-
         time: now,
-
         diameter: currentDiameter
-
     };
 
     if (trail.length > 10000) {
-
         trail = trail.slice(-10000);
     }
 });
 
 document.documentElement.addEventListener(
-    "pointerleave",
-    stop
+    "pointerleave", stop
 );
 
-window.addEventListener(
-    "blur",
-    stop
-);
+window.addEventListener("blur", stop);
 
-/* =========================================
-   ANIMATION GÉNÉRALE
-========================================= */
+/* ANIMATION GÉNÉRALE */
 
 let last = performance.now();
 
 function animate(now) {
 
     const dt =
-
         Math.min(
-
             .05,
-
             Math.max(0, now - last) / 1000
-
         );
 
     last = now;
 
     ctx.clearRect(
-
-        0, 0,
-
-        innerWidth,
-
-        innerHeight
-
+        0, 0, innerWidth, innerHeight
     );
 
     fx.clearRect(
-
-        0, 0,
-
-        innerWidth,
-
-        innerHeight
-
+        0, 0, innerWidth, innerHeight
     );
 
     if (!opened) {
@@ -1514,57 +1239,36 @@ function animate(now) {
             "lighten";
 
         trail = trail.filter(
-
             p => now - p.time < duration
-
         );
 
         for (const p of trail) {
 
             const life =
-
                 1 -
-
                 Math.max(
-
                     0,
-
                     now - p.time
-
                 ) / duration;
 
-            /* Réduction progressive jusqu'à 1 pixel */
-
             const d =
-
                 1 +
-
                 (p.diameter - 1) * life;
-
-            /* Extinction progressive en 3 secondes */
 
             ctx.globalAlpha = life;
 
             ctx.drawImage(
-
                 p.texture,
-
                 p.x - d / 2,
-
                 p.y - d / 2,
-
                 d,
-
                 d
-
             );
         }
 
         ctx.restore();
 
-        /* =================================
-           ANIMATION DES 78 LUCIOLES
-        ================================= */
+        /* ANIMATION DES 78 LUCIOLES */
 
         if (firefliesEnabled) {
 
@@ -1572,166 +1276,91 @@ function animate(now) {
 
             for (const f of flies) {
 
-                /* Déplacements organiques */
-
                 f.x +=
-
                     dt * f.speed *
-
                     (
-
                         .009 *
-
-                        Math.sin(
-
-                            t * .31 + f.phase
-
-                        )
-
+                        Math.sin(t * .31 + f.phase)
                         +
-
                         .004 *
-
                         Math.sin(t * .17)
-
                     );
 
                 f.y +=
-
                     dt * f.speed *
-
                     (
-
                         .012 *
-
-                        Math.cos(
-
-                            t * .24 + f.phase
-
-                        )
-
+                        Math.cos(t * .24 + f.phase)
                         +
-
                         .003 *
-
                         Math.cos(t * .19)
-
                     );
 
-                /* Réapparition hors écran */
-
                 if (f.x < -.03) f.x = 1.03;
-
                 if (f.x > 1.03) f.x = -.03;
-
                 if (f.y < -.03) f.y = 1.03;
-
                 if (f.y > 1.03) f.y = -.03;
 
                 const x =
-
                     f.x * innerWidth;
 
                 const y =
-
                     navBottom +
-
                     f.y *
-
                     (innerHeight - navBottom);
 
-                /* Pulsations lumineuses */
-
                 const pulse =
-
                     Math.pow(
-
                         .5 +
-
                         .5 *
-
                         Math.sin(
-
-                            t * f.pulse +
-
-                            f.phase
-
+                            t * f.pulse + f.phase
                         ),
-
                         3.5
-
                     );
 
                 const a =
-
                     fireflyMinOpacity +
-
                     (
-
                         fireflyMaxOpacity -
-
                         fireflyMinOpacity
-
                     ) * pulse;
 
                 const r = f.r;
 
-                /* Halo blanc ivoire */
-
                 const g =
-
                     fx.createRadialGradient(
-
                         x, y, 0,
-
                         x, y, r
-
                     );
 
                 g.addColorStop(
-
                     0,
-
                     `rgba(241,237,222,${a})`
-
                 );
 
                 g.addColorStop(
-
                     .22,
-
                     `rgba(241,237,222,${a * .65})`
-
                 );
 
                 g.addColorStop(
-
                     .55,
-
                     `rgba(241,237,222,${a * .20})`
-
                 );
 
                 g.addColorStop(
-
                     1,
-
                     "rgba(241,237,222,0)"
-
                 );
 
                 fx.fillStyle = g;
 
                 fx.fillRect(
-
                     x - r,
-
                     y - r,
-
                     r * 2,
-
                     r * 2
-
                 );
             }
         }
@@ -1759,14 +1388,12 @@ button.onclick = () => {
     modal.showModal();
 
     player.src =
-
         "https://www.youtube-nocookie.com/embed/cHj9Abdtr-w?autoplay=1&rel=0";
 };
 
 /* FERMETURE DE LA BANDE-ANNONCE */
 
 $("close-trailer").onclick =
-
     () => modal.close();
 
 modal.addEventListener("click", e => {
@@ -1774,21 +1401,14 @@ modal.addEventListener("click", e => {
     if (e.target !== modal) return;
 
     const r =
-
         modal.getBoundingClientRect();
 
     if (
-
         e.clientX < r.left ||
-
         e.clientX > r.right ||
-
         e.clientY < r.top ||
-
         e.clientY > r.bottom
-
     ) {
-
         modal.close();
     }
 });
@@ -1802,7 +1422,6 @@ modal.addEventListener("close", () => {
     stop();
 
     if (wasPlaying) {
-
         video.play().catch(() => {});
     }
 
