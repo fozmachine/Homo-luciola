@@ -13,7 +13,8 @@
     --nav-bottom: 43px;
     --left-axis: 10%;
     --title-width: 30%;
-    --trailer-axis: 17.5%;
+    --title-center: 25%;
+    --title-top: calc(50vh - 100px);
     --logo-offset: 0px;
 }
 
@@ -34,7 +35,7 @@ body {
     z-index: 0;
 }
 
-/* VOILE BLANC */
+/* VOILE BLANC À 10 % */
 
 #video-veil {
     position: fixed;
@@ -52,7 +53,7 @@ body {
 #title-group {
     position: fixed;
     left: var(--left-axis);
-    top: calc(50% - 100px);
+    top: var(--title-top);
     width: var(--title-width);
     z-index: 5;
 }
@@ -65,31 +66,45 @@ body {
 }
 
 /* BOUTON BANDE ANNONCE */
+/* Centrage horizontal et vertical */
 
 #trailer-button {
     position: fixed;
-    top: calc(var(--nav-bottom) + 22px);
-    left: var(--trailer-axis);
-    transform: translateX(-50%);
+
+    top: calc(
+        (var(--nav-bottom) + var(--title-top)) / 2
+    );
+
+    left: var(--title-center);
+
+    transform: translate(-50%, -50%);
+
     box-sizing: border-box;
     width: 130px;
     height: 65px;
     padding: 8px;
+
     border: 1px solid var(--gold);
     background: rgba(0,0,0,0.35);
     color: var(--gold);
+
     font-family: inherit;
     font-size: 19px;
     font-weight: normal;
     letter-spacing: 1px;
     line-height: 1.2;
     text-align: center;
+
     cursor: pointer;
     z-index: 25;
+
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.3s, box-shadow 0.3s;
+
+    transition:
+        background 0.3s,
+        box-shadow 0.3s;
 }
 
 #trailer-button:hover {
@@ -97,7 +112,120 @@ body {
     box-shadow: 0 0 18px rgba(230,200,105,0.35);
 }
 
-/* CURSEUR LUMINEUX À PLEINE OPACITÉ */
+/* =========================================
+   ENCART FÉDÉRATION WALLONIE-BRUXELLES
+========================================= */
+
+#fwb-panel {
+    position: fixed;
+    right: 5%;
+    bottom: 5%;
+
+    display: grid;
+
+    box-sizing: border-box;
+    padding: 12px 16px;
+
+    border: 1px solid var(--ivory);
+    background: rgba(0,0,0,0.35);
+    color: var(--ivory);
+
+    width: max-content;
+    max-width: 90vw;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: normal;
+    line-height: 1.5;
+    letter-spacing: 0.25px;
+
+    text-align: center;
+    cursor: default;
+    z-index: 25;
+
+    transition:
+        background 0.35s,
+        box-shadow 0.35s;
+}
+
+/* Les deux contenus occupent le même espace */
+
+.fwb-logo-container,
+.fwb-text {
+    grid-area: 1 / 1;
+}
+
+/* LOGO FWB RECOLORÉ EN IVOIRE */
+
+.fwb-logo-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    opacity: 1;
+    transition: opacity 0.35s ease;
+}
+
+.fwb-logo {
+    width: 65px;
+    height: 78px;
+
+    background: var(--ivory);
+
+    -webkit-mask-image: url("FWB_Logo_Verti_Noir.png");
+    -webkit-mask-size: contain;
+    -webkit-mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+
+    mask-image: url("FWB_Logo_Verti_Noir.png");
+    mask-mode: alpha;
+    mask-size: contain;
+    mask-position: center;
+    mask-repeat: no-repeat;
+}
+
+/* TEXTE FWB — QUATRE LIGNES */
+
+.fwb-text {
+    opacity: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    transition: opacity 0.35s ease;
+}
+
+.fwb-text p {
+    margin: 0;
+}
+
+.fwb-text p + p {
+    margin-top: 9px;
+}
+
+/* SURVOL SANS CLIC */
+
+#fwb-panel:hover,
+#fwb-panel:focus-visible {
+    background: rgba(0,0,0,0.70);
+    box-shadow: 0 0 18px rgba(241,237,222,0.15);
+}
+
+#fwb-panel:hover .fwb-logo-container,
+#fwb-panel:focus-visible .fwb-logo-container {
+    opacity: 0;
+}
+
+#fwb-panel:hover .fwb-text,
+#fwb-panel:focus-visible .fwb-text {
+    opacity: 1;
+}
+
+/* =========================================
+   TRAÎNÉE LUMINEUSE
+========================================= */
 
 #light-trail {
     position: fixed;
@@ -108,6 +236,8 @@ body {
     opacity: 1;
     z-index: 20;
 }
+
+/* Aucun halo permanent au niveau du curseur */
 
 @media (hover: hover) and (pointer: fine) {
     body.light-active {
@@ -122,29 +252,36 @@ header {
     top: 0;
     left: 0;
     width: 100%;
+
     background: rgba(0,0,0,0.10);
+
     z-index: 30;
     cursor: default;
 }
 
 .navigation {
     min-height: 43px;
+
     padding: 0 5% 0 var(--left-axis);
+
     display: flex;
     align-items: center;
     justify-content: space-between;
+
     gap: 20px;
-    direction: ltr;
 }
 
-/* LOGO */
+/* LOGO DE NAVIGATION */
 
 .logo-container {
     position: relative;
+
     width: 100px;
     height: 43px;
+
     flex-shrink: 0;
     overflow: visible;
+
     display: flex;
     align-items: center;
     justify-content: flex-start;
@@ -153,8 +290,10 @@ header {
 .logo {
     position: absolute;
     left: var(--logo-offset);
+
     width: 73px;
     height: 73px;
+
     background: var(--gold);
 
     -webkit-mask-image: url("_Logo_holu.png");
@@ -169,6 +308,7 @@ header {
     mask-repeat: no-repeat;
 
     transform: rotate(-90deg);
+
     clip-path: none;
 }
 
@@ -178,6 +318,7 @@ nav {
     display: flex;
     align-items: center;
     justify-content: flex-end;
+
     gap: 25px;
     margin-left: auto;
     flex-wrap: wrap;
@@ -186,10 +327,13 @@ nav {
 nav a {
     color: var(--gold);
     text-decoration: none;
+
     font-size: 13px;
     letter-spacing: 1px;
+
     white-space: nowrap;
     transition: opacity 0.3s;
+
     cursor: default;
 }
 
@@ -197,27 +341,35 @@ nav a:hover {
     opacity: 0.5;
 }
 
-/* SÉLECTEUR DE LANGUES */
+/* =========================================
+   SÉLECTEUR DE LANGUES
+   Traductions désactivées provisoirement
+========================================= */
 
 .language-selector {
     position: relative;
     flex-shrink: 0;
-    direction: ltr;
 }
 
 #language-button {
     display: flex;
     align-items: center;
     justify-content: center;
+
     gap: 7px;
     padding: 5px 8px;
+
     background: transparent;
     border: 1px solid rgba(230,200,105,0.45);
+
     color: var(--gold);
+
     font-family: inherit;
     font-size: 12px;
     letter-spacing: 1px;
+
     cursor: pointer;
+
     transition: background 0.3s;
 }
 
@@ -231,13 +383,18 @@ nav a:hover {
 
 #language-menu {
     position: absolute;
+
     top: calc(100% + 8px);
     right: 0;
+
     min-width: 65px;
     padding: 4px 0;
+
     background: rgba(0,0,0,0.80);
     border: 1px solid var(--gold);
+
     box-shadow: 0 5px 20px rgba(0,0,0,0.25);
+
     z-index: 50;
 }
 
@@ -247,14 +404,19 @@ nav a:hover {
 
 .language-option {
     display: block;
+
     width: 100%;
     padding: 9px 12px;
+
     border: none;
     background: transparent;
+
     color: var(--gold);
+
     font-family: inherit;
     font-size: 12px;
     letter-spacing: 1px;
+
     text-align: center;
     cursor: pointer;
 }
@@ -264,23 +426,31 @@ nav a:hover {
     background: rgba(230,200,105,0.18);
 }
 
-.language-option[aria-pressed="true"] {
+.language-option[aria-current="true"] {
     color: var(--ivory);
     background: rgba(230,200,105,0.10);
 }
 
-/* FENÊTRE VIDÉO */
+/* =========================================
+   FENÊTRE VIDÉO
+========================================= */
 
 #trailer-modal {
     box-sizing: border-box;
+
     width: min(85vw, 1100px);
     max-width: 94vw;
     max-height: 90vh;
+
     padding: 0;
+
     background: black;
     border: 1px solid var(--gold);
+
     color: var(--ivory);
+
     box-shadow: 0 0 40px rgba(0,0,0,0.8);
+
     cursor: default;
 }
 
@@ -292,13 +462,17 @@ nav a:hover {
     display: flex;
     justify-content: space-between;
     align-items: center;
+
     padding: 14px 20px;
+
     border-bottom: 1px solid rgba(230,200,105,0.35);
 }
 
 .modal-title {
     margin: 0;
+
     color: var(--ivory);
+
     font-size: 13px;
     font-weight: normal;
     letter-spacing: 2px;
@@ -307,46 +481,37 @@ nav a:hover {
 #close-trailer {
     background: transparent;
     border: none;
+
     color: var(--gold);
+
     font-size: 28px;
     line-height: 1;
+
     cursor: pointer;
 }
 
 .video-container {
     position: relative;
+
     width: 100%;
     aspect-ratio: 16 / 9;
+
     background: black;
 }
 
 .video-container iframe {
     position: absolute;
     inset: 0;
+
     width: 100%;
     height: 100%;
+
     border: none;
 }
 
-/* ADAPTATION TYPOGRAPHIQUE */
-
-html[lang="ar"] nav a,
-html[lang="hi"] nav a,
-html[lang="bn"] nav a,
-html[lang="zh"] nav a,
-html[lang="ar"] #trailer-button,
-html[lang="hi"] #trailer-button,
-html[lang="bn"] #trailer-button,
-html[lang="zh"] #trailer-button {
-    letter-spacing: 0;
-}
-
-html[lang="ar"] nav a,
-html[lang="ar"] #trailer-button {
-    direction: rtl;
-}
-
-/* ADAPTATION AUX PETITS ÉCRANS */
+/* =========================================
+   ADAPTATION AUX PETITS ÉCRANS
+========================================= */
 
 @media (max-width: 1100px) {
 
@@ -365,7 +530,12 @@ html[lang="ar"] #trailer-button {
     :root {
         --left-axis: 10%;
         --title-width: 60%;
-        --trailer-axis: 25%;
+        --title-center: 40%;
+
+        --title-top: max(
+            calc(50vh - 100px),
+            calc(var(--nav-bottom) + 100px)
+        );
     }
 
     .navigation {
@@ -396,14 +566,25 @@ html[lang="ar"] #trailer-button {
         padding: 4px 6px;
     }
 
-    #title-group {
-        top: calc(50% - 100px);
-    }
-
     #trailer-button {
         width: 110px;
         height: 60px;
         font-size: 16px;
+    }
+
+    #fwb-panel {
+        right: 5%;
+        bottom: 5%;
+
+        padding: 10px 12px;
+
+        font-size: 10px;
+        letter-spacing: 0;
+    }
+
+    .fwb-logo {
+        width: 48px;
+        height: 60px;
     }
 
     #trailer-modal {
@@ -424,6 +605,8 @@ html[lang="ar"] #trailer-button {
        src="_Boucleflash_lucio_Fonk.mov">
 </video>
 
+<!-- VOILE BLANC -->
+
 <div id="video-veil" aria-hidden="true"></div>
 
 <!-- TITRE PRINCIPAL -->
@@ -436,19 +619,50 @@ html[lang="ar"] #trailer-button {
 
 </div>
 
-<!-- BOUTON BANDE ANNONCE -->
+<!-- BANDE ANNONCE -->
 
 <button id="trailer-button" type="button">
 
-    <span id="trailer-label">
+    <span>
         Bande<br>annonce
     </span>
 
 </button>
 
-<!-- CURSEUR LUMINEUX -->
+<!-- ENCART FWB -->
 
-<canvas id="light-trail" aria-hidden="true"></canvas>
+<div id="fwb-panel"
+     tabindex="0"
+     aria-label="Soutiens de la Fédération Wallonie-Bruxelles">
+
+    <div class="fwb-logo-container"
+         aria-hidden="true">
+
+        <div class="fwb-logo"></div>
+
+    </div>
+
+    <div class="fwb-text">
+
+        <p>
+            Bourse de recherche et d'expérimentation 2025<br>
+            – commission des arts forains, du cirque et de la rue –
+        </p>
+
+        <p>
+            Aide à la création 2026<br>
+            – commission transversale de la culture en pluridisciplinaire
+        </p>
+
+    </div>
+
+</div>
+
+<!-- TRAÎNÉE LUMINEUSE -->
+
+<canvas id="light-trail"
+        aria-hidden="true">
+</canvas>
 
 <!-- BARRE DE NAVIGATION -->
 
@@ -466,33 +680,19 @@ html[lang="ar"] #trailer-button {
 
         <nav>
 
-            <a href="#presentation" data-i18n="presentation">
-                Présentation
-            </a>
+            <a href="#presentation">Présentation</a>
 
-            <a href="#spectacle" data-i18n="spectacle">
-                Le spectacle
-            </a>
+            <a href="#spectacle">Le spectacle</a>
 
-            <a href="#equipe" data-i18n="equipe">
-                Équipe
-            </a>
+            <a href="#equipe">Équipe</a>
 
-            <a href="#medias" data-i18n="medias">
-                Médias
-            </a>
+            <a href="#medias">Médias</a>
 
-            <a href="#dates" data-i18n="dates">
-                Dates
-            </a>
+            <a href="#dates">Dates</a>
 
-            <a href="#diffusion" data-i18n="diffusion">
-                Diffusion
-            </a>
+            <a href="#diffusion">Diffusion</a>
 
-            <a href="#contact" data-i18n="contact">
-                Contact
-            </a>
+            <a href="#contact">Contact</a>
 
             <!-- SÉLECTEUR DE LANGUES -->
 
@@ -504,7 +704,7 @@ html[lang="ar"] #trailer-button {
                         aria-expanded="false"
                         aria-controls="language-menu">
 
-                    <span id="current-language">FR</span>
+                    <span>FR</span>
 
                     <span class="language-arrow"
                           aria-hidden="true">▾</span>
@@ -516,64 +716,47 @@ html[lang="ar"] #trailer-button {
                     <button type="button"
                             class="language-option"
                             data-lang="fr"
-                            lang="fr"
-                            aria-label="Français"
+                            aria-current="true"
                             title="Français">FR</button>
 
                     <button type="button"
                             class="language-option"
                             data-lang="en"
-                            lang="en"
-                            aria-label="English"
                             title="English">EN</button>
 
                     <button type="button"
                             class="language-option"
                             data-lang="es"
-                            lang="es"
-                            aria-label="Español"
                             title="Español">ES</button>
 
                     <button type="button"
                             class="language-option"
                             data-lang="it"
-                            lang="it"
-                            aria-label="Italiano"
                             title="Italiano">IT</button>
 
                     <button type="button"
                             class="language-option"
                             data-lang="pt"
-                            lang="pt"
-                            aria-label="Português"
                             title="Português">PT</button>
 
                     <button type="button"
                             class="language-option"
                             data-lang="zh"
-                            lang="zh"
-                            aria-label="简体中文"
-                            title="简体中文">ZH</button>
+                            title="中文">ZH</button>
 
                     <button type="button"
                             class="language-option"
                             data-lang="ar"
-                            lang="ar"
-                            aria-label="العربية"
                             title="العربية">AR</button>
 
                     <button type="button"
                             class="language-option"
                             data-lang="hi"
-                            lang="hi"
-                            aria-label="हिन्दी"
                             title="हिन्दी">HI</button>
 
                     <button type="button"
                             class="language-option"
                             data-lang="bn"
-                            lang="bn"
-                            aria-label="বাংলা"
                             title="বাংলা">BN</button>
 
                 </div>
@@ -621,140 +804,8 @@ html[lang="ar"] #trailer-button {
 <script>
 
 /* =========================================
-   TRADUCTIONS — NEUF LANGUES
-========================================= */
-
-const translations = {
-
-    fr: {
-        presentation: "Présentation",
-        spectacle: "Le spectacle",
-        equipe: "Équipe",
-        medias: "Médias",
-        dates: "Dates",
-        diffusion: "Diffusion",
-        contact: "Contact",
-        trailer: ["Bande", "annonce"],
-        trailerTitle: "Bande-annonce",
-        close: "Fermer la bande-annonce",
-        language: "Choisir la langue"
-    },
-
-    en: {
-        presentation: "About",
-        spectacle: "The show",
-        equipe: "Team",
-        medias: "Media",
-        dates: "Dates",
-        diffusion: "Touring",
-        contact: "Contact",
-        trailer: ["Watch", "trailer"],
-        trailerTitle: "Trailer",
-        close: "Close trailer",
-        language: "Choose language"
-    },
-
-    es: {
-        presentation: "Presentación",
-        spectacle: "El espectáculo",
-        equipe: "Equipo",
-        medias: "Multimedia",
-        dates: "Fechas",
-        diffusion: "Distribución",
-        contact: "Contacto",
-        trailer: ["Ver", "tráiler"],
-        trailerTitle: "Tráiler",
-        close: "Cerrar el tráiler",
-        language: "Elegir idioma"
-    },
-
-    it: {
-        presentation: "Presentazione",
-        spectacle: "Lo spettacolo",
-        equipe: "Team",
-        medias: "Media",
-        dates: "Date",
-        diffusion: "Distribuzione",
-        contact: "Contatti",
-        trailer: ["Guarda il", "trailer"],
-        trailerTitle: "Trailer",
-        close: "Chiudi il trailer",
-        language: "Scegli la lingua"
-    },
-
-    pt: {
-        presentation: "Apresentação",
-        spectacle: "O espetáculo",
-        equipe: "Equipa",
-        medias: "Multimédia",
-        dates: "Datas",
-        diffusion: "Circulação",
-        contact: "Contacto",
-        trailer: ["Ver", "trailer"],
-        trailerTitle: "Trailer",
-        close: "Fechar o trailer",
-        language: "Escolher idioma"
-    },
-
-    zh: {
-        presentation: "项目介绍",
-        spectacle: "演出",
-        equipe: "团队",
-        medias: "媒体",
-        dates: "演出日期",
-        diffusion: "巡演合作",
-        contact: "联系我们",
-        trailer: ["观看", "预告片"],
-        trailerTitle: "预告片",
-        close: "关闭预告片",
-        language: "选择语言"
-    },
-
-    ar: {
-        presentation: "نبذة",
-        spectacle: "العرض",
-        equipe: "الفريق",
-        medias: "الوسائط",
-        dates: "المواعيد",
-        diffusion: "الجولات الفنية",
-        contact: "اتصل بنا",
-        trailer: ["شاهد", "الإعلان التشويقي"],
-        trailerTitle: "الإعلان التشويقي",
-        close: "إغلاق الإعلان التشويقي",
-        language: "اختر اللغة"
-    },
-
-    hi: {
-        presentation: "परिचय",
-        spectacle: "प्रस्तुति",
-        equipe: "टीम",
-        medias: "मीडिया",
-        dates: "तिथियाँ",
-        diffusion: "प्रदर्शन यात्राएँ",
-        contact: "संपर्क",
-        trailer: ["ट्रेलर", "देखें"],
-        trailerTitle: "ट्रेलर",
-        close: "ट्रेलर बंद करें",
-        language: "भाषा चुनें"
-    },
-
-    bn: {
-        presentation: "পরিচিতি",
-        spectacle: "পরিবেশনা",
-        equipe: "দল",
-        medias: "মিডিয়া",
-        dates: "তারিখ",
-        diffusion: "সফরসূচি",
-        contact: "যোগাযোগ",
-        trailer: ["ট্রেলার", "দেখুন"],
-        trailerTitle: "ট্রেলার",
-        close: "ট্রেলার বন্ধ করুন",
-        language: "ভাষা নির্বাচন করুন"
-    }
-};
-
-/* =========================================
-   GESTION DES LANGUES
+   MENU DES LANGUES
+   Aucune traduction pour le moment
 ========================================= */
 
 const languageButton =
@@ -763,92 +814,8 @@ const languageButton =
 const languageMenu =
     document.getElementById("language-menu");
 
-const currentLanguage =
-    document.getElementById("current-language");
-
 const languageOptions =
     document.querySelectorAll(".language-option");
-
-const trailerLabel =
-    document.getElementById("trailer-label");
-
-const trailerTitle =
-    document.getElementById("trailer-title");
-
-const trailerPlayer =
-    document.getElementById("trailer-player");
-
-const closeTrailer =
-    document.getElementById("close-trailer");
-
-function setLanguage(lang) {
-
-    if (!Object.hasOwn(translations, lang)) {
-        lang = "fr";
-    }
-
-    const dictionary = translations[lang];
-
-    document.documentElement.lang = lang;
-
-    document.documentElement.dir =
-        lang === "ar" ? "rtl" : "ltr";
-
-    currentLanguage.textContent =
-        lang.toUpperCase();
-
-    languageButton.setAttribute(
-        "aria-label",
-        dictionary.language
-    );
-
-    document.querySelectorAll("[data-i18n]")
-        .forEach(element => {
-
-            const key = element.dataset.i18n;
-
-            if (dictionary[key]) {
-                element.textContent = dictionary[key];
-            }
-        });
-
-    trailerLabel.replaceChildren(
-        document.createTextNode(dictionary.trailer[0]),
-        document.createElement("br"),
-        document.createTextNode(dictionary.trailer[1])
-    );
-
-    trailerTitle.textContent =
-        "HOMO-LUCIOLA — " + dictionary.trailerTitle;
-
-    trailerPlayer.title =
-        "Homo-Luciola — " + dictionary.trailerTitle;
-
-    closeTrailer.setAttribute(
-        "aria-label",
-        dictionary.close
-    );
-
-    languageOptions.forEach(option => {
-
-        option.setAttribute(
-            "aria-pressed",
-            String(option.dataset.lang === lang)
-        );
-    });
-
-    try {
-
-        localStorage.setItem(
-            "homo-luciola-language",
-            lang
-        );
-
-    } catch (error) {
-
-        /* Le site fonctionne même sans stockage local. */
-    }
-}
 
 function closeLanguageMenu(returnFocus = false) {
 
@@ -874,22 +841,13 @@ languageButton.addEventListener("click", () => {
         "aria-expanded",
         String(opening)
     );
-
-    if (opening) {
-
-        const selected = languageMenu.querySelector(
-            '[aria-pressed="true"]'
-        );
-
-        (selected || languageOptions[0]).focus();
-    }
 });
 
 languageOptions.forEach(option => {
 
     option.addEventListener("click", () => {
 
-        setLanguage(option.dataset.lang);
+        /* Les traductions seront intégrées plus tard. */
 
         closeLanguageMenu(true);
     });
@@ -898,73 +856,23 @@ languageOptions.forEach(option => {
 document.addEventListener("click", event => {
 
     if (!event.target.closest(".language-selector")) {
+
         closeLanguageMenu();
     }
 });
 
 document.addEventListener("keydown", event => {
 
-    if (event.key === "Escape" && !languageMenu.hidden) {
+    if (event.key === "Escape") {
 
-        closeLanguageMenu(true);
-    }
-
-    if (languageMenu.hidden) return;
-
-    if (
-        event.key === "ArrowDown" ||
-        event.key === "ArrowUp"
-    ) {
-
-        const options = Array.from(languageOptions);
-
-        const index = options.indexOf(
-            document.activeElement
-        );
-
-        if (index < 0) return;
-
-        event.preventDefault();
-
-        const step =
-            event.key === "ArrowDown" ? 1 : -1;
-
-        const next =
-            (index + step + options.length) %
-            options.length;
-
-        options[next].focus();
+        if (!languageMenu.hidden) {
+            closeLanguageMenu(true);
+        }
     }
 });
 
-document.querySelector(".language-selector")
-    .addEventListener("focusout", event => {
-
-        if (
-            !event.currentTarget.contains(
-                event.relatedTarget
-            )
-        ) {
-            closeLanguageMenu();
-        }
-    });
-
-/* FRANÇAIS PAR DÉFAUT */
-
-let savedLanguage = "fr";
-
-try {
-
-    savedLanguage =
-        localStorage.getItem("homo-luciola-language")
-        || "fr";
-
-} catch (error) {}
-
-setLanguage(savedLanguage);
-
 /* =========================================
-   VIDÉO DE FOND — RALENTI À 20 %
+   VIDÉO DE FOND — VITESSE 20 %
 ========================================= */
 
 const video =
@@ -979,7 +887,7 @@ video.addEventListener("loadedmetadata", () => {
 });
 
 /* =========================================
-   CURSEUR LUMINEUX
+   PARAMÈTRES DE LA TRAÎNÉE
 ========================================= */
 
 const canvas =
@@ -990,26 +898,31 @@ const ctx = canvas.getContext("2d");
 const header =
     document.getElementById("navigation-bar");
 
-/* PARAMÈTRES */
+/* Durée de persistance : 2 secondes */
 
 const duration = 2000;
-const diameter = 150;
-const particleSize = 45;
-const spacing = 2;
-const dispersion = 42;
 
-/* Intensité indépendante de la traînée */
+/* Diamètre initial : 40 pixels */
 
-const trailIntensity = 0.22;
+const initialDiameter = 40;
 
-let particles = [];
-let mouse = null;
+/* Luminosité initiale : 85 % */
+
+const initialOpacity = 0.85;
+
+/* Espacement des points de la traînée */
+
+const spacing = 1.5;
+
+let trail = [];
 let previous = null;
 let remainingDistance = 0;
 let navBottom = 43;
 let trailerOpen = false;
 
-/* HAUTEUR DE LA NAVIGATION */
+/* =========================================
+   HAUTEUR DE LA NAVIGATION
+========================================= */
 
 function updateNavigationHeight() {
 
@@ -1033,18 +946,27 @@ if (typeof ResizeObserver !== "undefined") {
     observer.observe(header);
 }
 
-/* ADAPTATION DU CANVAS */
+/* =========================================
+   ADAPTATION DU CANVAS
+========================================= */
 
 function resizeCanvas() {
 
     const ratio = window.devicePixelRatio || 1;
 
-    canvas.width = window.innerWidth * ratio;
-    canvas.height = window.innerHeight * ratio;
+    canvas.width =
+        Math.round(window.innerWidth * ratio);
+
+    canvas.height =
+        Math.round(window.innerHeight * ratio);
 
     ctx.setTransform(
         ratio, 0, 0, ratio, 0, 0
     );
+
+    trail = [];
+    previous = null;
+    remainingDistance = 0;
 
     updateNavigationHeight();
 }
@@ -1057,111 +979,111 @@ window.addEventListener(
 );
 
 /* =========================================
-   HALO PRINCIPAL — IVOIRE À 100 %
+   TEXTURE GRANULEUSE IVOIRE
+   Aucune particule dispersée
 ========================================= */
 
-const glow = document.createElement("canvas");
+const textureSize = 128;
 
-glow.width = 256;
-glow.height = 256;
+const grainTextures = [];
 
-const glowCtx = glow.getContext("2d");
+/* Génération de plusieurs textures
+   pour éviter un motif répétitif */
 
-const gradient = glowCtx.createRadialGradient(
-    128, 128, 0,
-    128, 128, 128
-);
+for (let variant = 0; variant < 12; variant++) {
 
-/* Cœur de la luciole : #F1EDDE */
+    const texture =
+        document.createElement("canvas");
 
-gradient.addColorStop(
-    0,
-    "rgba(241,237,222,1)"
-);
+    texture.width = textureSize;
+    texture.height = textureSize;
 
-gradient.addColorStop(
-    0.08,
-    "rgba(241,237,222,1)"
-);
+    const textureCtx =
+        texture.getContext("2d");
 
-gradient.addColorStop(
-    0.15,
-    "rgba(241,237,222,0.90)"
-);
+    const imageData =
+        textureCtx.createImageData(
+            textureSize,
+            textureSize
+        );
 
-gradient.addColorStop(
-    0.35,
-    "rgba(241,237,222,0.65)"
-);
+    const center = textureSize / 2;
 
-gradient.addColorStop(
-    0.55,
-    "rgba(241,237,222,0.35)"
-);
+    for (let y = 0; y < textureSize; y++) {
 
-gradient.addColorStop(
-    0.75,
-    "rgba(241,237,222,0.12)"
-);
+        for (let x = 0; x < textureSize; x++) {
 
-gradient.addColorStop(
-    0.90,
-    "rgba(241,237,222,0.025)"
-);
+            const dx = (x - center) / center;
+            const dy = (y - center) / center;
 
-gradient.addColorStop(
-    1,
-    "rgba(241,237,222,0)"
-);
+            const distance =
+                Math.sqrt(dx * dx + dy * dy);
 
-glowCtx.fillStyle = gradient;
+            const index =
+                (y * textureSize + x) * 4;
 
-glowCtx.fillRect(
-    0, 0, 256, 256
-);
+            if (distance >= 1) continue;
 
-/* =========================================
-   CRÉATION DES PARTICULES
-========================================= */
+            /* Bordure progressive */
 
-function createParticle(x, y, time) {
+            const envelope =
+                Math.pow(1 - distance, 0.85);
 
-    const count =
-        Math.random() < 0.40 ? 2 : 1;
+            /* Grain intégré à la traînée */
 
-    for (let i = 0; i < count; i++) {
+            const grain =
+                0.15 + Math.random() * 0.85;
 
-        const angle =
-            Math.random() * Math.PI * 2;
+            const opacity =
+                envelope * grain;
 
-        const offset =
-            Math.sqrt(Math.random()) * dispersion;
+            /* Ivoire #F1EDDE */
 
-        particles.push({
+            imageData.data[index] = 241;
 
-            x: x + Math.cos(angle) * offset,
+            imageData.data[index + 1] = 237;
 
-            y: y + Math.sin(angle) * offset,
+            imageData.data[index + 2] = 222;
 
-            time: time,
-
-            size: particleSize,
-
-            intensity: trailIntensity,
-
-            driftX: (Math.random() - 0.5) * 12,
-
-            driftY: (Math.random() - 0.5) * 12
-
-        });
+            imageData.data[index + 3] =
+                Math.round(opacity * 255);
+        }
     }
+
+    textureCtx.putImageData(
+        imageData,
+        0,
+        0
+    );
+
+    grainTextures.push(texture);
 }
 
-/* RETOUR AU CURSEUR CLASSIQUE */
+/* =========================================
+   CRÉATION DE LA TRAÎNÉE
+========================================= */
 
-function hideCursorLight() {
+function createTrailPoint(x, y, time) {
 
-    mouse = null;
+    trail.push({
+
+        x: x,
+
+        y: y,
+
+        time: time,
+
+        texture: Math.floor(
+            Math.random() * grainTextures.length
+        )
+
+    });
+}
+
+/* INTERRUPTION DE LA TRAÎNÉE */
+
+function stopTrail() {
+
     previous = null;
     remainingDistance = 0;
 
@@ -1170,7 +1092,9 @@ function hideCursorLight() {
     );
 }
 
-/* MOUVEMENT DE LA SOURIS */
+/* =========================================
+   DÉPLACEMENT DU CURSEUR
+========================================= */
 
 window.addEventListener("pointermove", event => {
 
@@ -1184,112 +1108,106 @@ window.addEventListener("pointermove", event => {
 
         event.target.closest("#trailer-button") ||
 
+        event.target.closest("#fwb-panel") ||
+
         event.target.closest(".language-selector")
 
     ) {
 
-        hideCursorLight();
+        stopTrail();
+
         return;
     }
 
     const x = event.clientX;
     const y = event.clientY;
+
     const now = performance.now();
 
     document.body.classList.add(
         "light-active"
     );
 
-    mouse = { x, y };
+    /* Aucun point lumineux
+       tant que la souris ne bouge pas */
 
-    if (previous) {
+    if (!previous) {
 
-        const dx = x - previous.x;
-        const dy = y - previous.y;
+        previous = {
+            x: x,
+            y: y,
+            time: now
+        };
 
-        const distance = Math.hypot(dx, dy);
-
-        if (distance > 0) {
-
-            let position =
-                spacing - remainingDistance;
-
-            while (position <= distance) {
-
-                const ratio =
-                    position / distance;
-
-                createParticle(
-
-                    previous.x + dx * ratio,
-
-                    previous.y + dy * ratio,
-
-                    now
-
-                );
-
-                position += spacing;
-            }
-
-            remainingDistance =
-                (remainingDistance + distance)
-                % spacing;
-        }
-
-    } else {
-
-        createParticle(x, y, now);
+        return;
     }
 
-    previous = { x, y };
+    const dx = x - previous.x;
+    const dy = y - previous.y;
 
-    if (particles.length > 7200) {
+    const distance = Math.hypot(dx, dy);
 
-        particles = particles.slice(-7200);
+    if (distance === 0) return;
+
+    let position =
+        spacing - remainingDistance;
+
+    /* Interpolation continue du déplacement */
+
+    while (position <= distance) {
+
+        const ratio =
+            position / distance;
+
+        const pointTime =
+            previous.time +
+            (now - previous.time) * ratio;
+
+        createTrailPoint(
+
+            previous.x + dx * ratio,
+
+            previous.y + dy * ratio,
+
+            Math.max(now - 32, pointTime)
+
+        );
+
+        position += spacing;
+    }
+
+    remainingDistance =
+        (remainingDistance + distance) % spacing;
+
+    previous = {
+        x: x,
+        y: y,
+        time: now
+    };
+
+    if (trail.length > 8000) {
+
+        trail = trail.slice(-8000);
     }
 });
 
 header.addEventListener(
     "pointerenter",
-    hideCursorLight
+    stopTrail
 );
 
 document.documentElement.addEventListener(
     "pointerleave",
-    hideCursorLight
+    stopTrail
 );
 
 window.addEventListener(
     "blur",
-    hideCursorLight
+    stopTrail
 );
 
-/* DESSIN DES HALOS */
-
-function drawLight(x, y, size, alpha) {
-
-    if (size <= 0 || alpha <= 0) return;
-
-    ctx.globalAlpha = alpha;
-
-    ctx.drawImage(
-
-        glow,
-
-        x - size / 2,
-
-        y - size / 2,
-
-        size,
-
-        size
-
-    );
-}
-
 /* =========================================
-   ANIMATION DE LA LUCIOLE
+   ANIMATION DE LA TRAÎNÉE
 ========================================= */
 
 function animate(now) {
@@ -1309,17 +1227,21 @@ function animate(now) {
     if (trailerOpen) {
 
         requestAnimationFrame(animate);
+
         return;
     }
 
-    particles = particles.filter(
+    /* Suppression après deux secondes */
 
-        particle =>
-            now - particle.time < duration
+    trail = trail.filter(
+
+        point =>
+            now - point.time < duration
 
     );
 
     ctx.save();
+
     ctx.beginPath();
 
     ctx.rect(
@@ -1339,71 +1261,68 @@ function animate(now) {
 
     ctx.clip();
 
-    ctx.globalCompositeOperation =
-        "source-over";
+    /*
+       Mode de composition évitant
+       l'accumulation excessive de luminosité
+       entre les textures superposées.
+    */
 
-    /* TRAÎNÉE : LUMINOSITÉ ET TAILLE DÉCROISSANTES */
+    ctx.globalCompositeOperation = "lighten";
 
-    for (const particle of particles) {
+    for (const point of trail) {
 
         const age = Math.max(
             0,
-            now - particle.time
+            now - point.time
         );
 
-        const progress = age / duration;
+        const progress = Math.min(
+            1,
+            age / duration
+        );
 
         const life = 1 - progress;
 
-        /* Extinction progressive */
+        /* Diamètre : 40 px vers 0 px */
 
-        const alpha =
+        const diameter =
+            initialDiameter * life;
 
-            particle.intensity *
+        /* Luminosité : 85 % vers 0 % */
 
-            Math.pow(life, 1.4);
+        const opacity =
+            initialOpacity * life;
 
-        /* Réduction progressive du diamètre */
+        if (
+            diameter <= 0 ||
+            opacity <= 0
+        ) continue;
 
-        const currentSize =
+        ctx.globalAlpha = opacity;
 
-            particle.size *
+        ctx.drawImage(
 
-            Math.pow(life, 0.85);
+            grainTextures[point.texture],
 
-        drawLight(
+            point.x - diameter / 2,
 
-            particle.x +
-                particle.driftX * progress,
-
-            particle.y +
-                particle.driftY * progress,
-
-            currentSize,
-
-            alpha
-
-        );
-    }
-
-    /* CŒUR LUMINEUX À PLEINE INTENSITÉ */
-
-    if (mouse) {
-
-        drawLight(
-
-            mouse.x,
-
-            mouse.y,
+            point.y - diameter / 2,
 
             diameter,
 
-            1
+            diameter
 
         );
     }
 
     ctx.restore();
+
+    /*
+       Aucun halo principal.
+       Aucun point lumineux permanent.
+       La traînée existante s'éteint
+       naturellement lorsque la souris s'arrête.
+    */
 
     requestAnimationFrame(animate);
 }
@@ -1420,6 +1339,12 @@ const trailerButton =
 const trailerModal =
     document.getElementById("trailer-modal");
 
+const trailerPlayer =
+    document.getElementById("trailer-player");
+
+const closeTrailer =
+    document.getElementById("close-trailer");
+
 let backgroundWasPlaying = false;
 
 trailerButton.addEventListener("click", () => {
@@ -1428,9 +1353,9 @@ trailerButton.addEventListener("click", () => {
 
     trailerOpen = true;
 
-    hideCursorLight();
+    stopTrail();
 
-    particles = [];
+    trail = [];
 
     canvas.style.visibility = "hidden";
 
@@ -1482,7 +1407,7 @@ trailerModal.addEventListener("close", () => {
 
     canvas.style.visibility = "visible";
 
-    hideCursorLight();
+    stopTrail();
 
     if (backgroundWasPlaying) {
 
