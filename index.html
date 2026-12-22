@@ -110,7 +110,7 @@ body {
 }
 
 /* BANDE-ANNONCE */
-/* Opacité globale de 30 % au repos */
+/* Opacité de 30 % au repos */
 
 #trailer-button {
     position: fixed;
@@ -157,7 +157,9 @@ body {
 }
 
 /* ENCART FWB */
-/* Opacité globale de 30 % au repos */
+/* Opacité de 50 % au repos */
+/* Fade-in du logo pendant 2 secondes */
+/* Puis apparition du texte */
 
 #fwb-panel {
     position: fixed;
@@ -172,17 +174,17 @@ body {
     font-size: 12px;
     line-height: 1.5;
     z-index: 25;
-    opacity: .30;
+    opacity: .50;
     transition:
-        opacity .35s,
-        background .35s;
+        opacity .35s ease,
+        background .35s ease;
 }
 
 .fwb-text {
     position: relative;
     padding: 8px;
     opacity: 0;
-    transition: opacity .35s;
+    transition: opacity .35s ease;
 }
 
 .fwb-text p {
@@ -200,7 +202,7 @@ body {
     align-items: center;
     justify-content: center;
     opacity: 1;
-    transition: opacity .35s;
+    transition: opacity .35s ease;
     pointer-events: none;
 }
 
@@ -216,20 +218,32 @@ body {
             hue-rotate(350deg);
 }
 
+/* PHASE 1 : FADE-IN DU LOGO */
+
 #fwb-panel:hover,
 #fwb-panel:focus-visible {
     opacity: 1;
     background: rgba(0,0,0,.7);
+    transition:
+        opacity 2s ease-in-out,
+        background 2s ease-in-out;
 }
+
+/* PHASE 2 : DISPARITION DU LOGO */
+/* Après 2 secondes de survol */
 
 #fwb-panel:hover .fwb-logo-container,
 #fwb-panel:focus-visible .fwb-logo-container {
     opacity: 0;
+    transition: opacity .35s ease 2s;
 }
+
+/* PHASE 3 : APPARITION DU TEXTE */
 
 #fwb-panel:hover .fwb-text,
 #fwb-panel:focus-visible .fwb-text {
     opacity: 1;
+    transition: opacity .35s ease 2s;
 }
 
 /* BARRE DE NAVIGATION */
@@ -867,7 +881,6 @@ video.addEventListener(
 );
 
 /* PARAMÈTRES DES LUCIOLES */
-/* Réduction de 78 à 62 lucioles */
 
 const firefliesEnabled = true;
 const fireflyCount = 62;
@@ -905,9 +918,6 @@ const random = (a, b) =>
    40 petites : rayon de 2 à 6 px
    16 moyennes : rayon de 6 à 12 px
    6 grandes : rayon de 12 à 24 px
-
-   Répartition sur plusieurs plans visuels
-   pour accentuer la sensation de profondeur.
 */
 
 function fireflyRadius(index) {
