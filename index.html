@@ -13,7 +13,6 @@
     --nav-bottom: 43px;
     --left-axis: 10%;
     --title-width: 30%;
-    --title-center: 25%;
     --title-top: calc(50vh - 100px);
     --logo-offset: 0px;
 }
@@ -35,7 +34,7 @@ body {
     z-index: 0;
 }
 
-/* VOILE BLANC À 10 % */
+/* VOILE BLANC */
 
 #video-veil {
     position: fixed;
@@ -48,7 +47,7 @@ body {
     z-index: 1;
 }
 
-/* TITRE PRINCIPAL */
+/* TITRE HOMO-LUCIOLA */
 
 #title-group {
     position: fixed;
@@ -65,23 +64,17 @@ body {
     pointer-events: none;
 }
 
-/* BOUTON BANDE ANNONCE */
-/* Centrage horizontal et vertical */
+/* BANDE ANNONCE */
+/* Agrandissement de 40 % */
+/* Double contour doré */
 
 #trailer-button {
     position: fixed;
-
-    top: calc(
-        (var(--nav-bottom) + var(--title-top)) / 2
-    );
-
-    left: var(--title-center);
-
     transform: translate(-50%, -50%);
-
     box-sizing: border-box;
-    width: 130px;
-    height: 65px;
+
+    width: 182px;
+    height: 91px;
     padding: 8px;
 
     border: 1px solid var(--gold);
@@ -107,23 +100,30 @@ body {
         box-shadow 0.3s;
 }
 
+/* Deuxième contour */
+/* Espacement de 2 pixels */
+
+#trailer-button::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border: 1px solid var(--gold);
+    pointer-events: none;
+}
+
 #trailer-button:hover {
     background: rgba(0,0,0,0.70);
     box-shadow: 0 0 18px rgba(230,200,105,0.35);
 }
 
-/* =========================================
-   ENCART FÉDÉRATION WALLONIE-BRUXELLES
-========================================= */
+/* ENCART FWB */
 
 #fwb-panel {
     position: fixed;
-    right: 5%;
-    bottom: 5%;
 
     display: grid;
-
     box-sizing: border-box;
+
     padding: 12px 16px;
 
     border: 1px solid var(--ivory);
@@ -148,14 +148,12 @@ body {
         box-shadow 0.35s;
 }
 
-/* Les deux contenus occupent le même espace */
-
 .fwb-logo-container,
 .fwb-text {
     grid-area: 1 / 1;
 }
 
-/* LOGO FWB RECOLORÉ EN IVOIRE */
+/* LOGO FWB AGRANDI ET ÉTIRÉ */
 
 .fwb-logo-container {
     display: flex;
@@ -167,24 +165,24 @@ body {
 }
 
 .fwb-logo {
-    width: 65px;
-    height: 78px;
+    width: 130px;
+    height: 90px;
 
     background: var(--ivory);
 
-    -webkit-mask-image: url("FWB_Logo_Verti_Noir.webp");
-    -mask-image: url("FWB_Logo_Verti_Noir.webp");
+    -webkit-mask-image: url("FWB_Logo_Verti_Noir.png");
+    -webkit-mask-size: 100% 100%;
     -webkit-mask-position: center;
     -webkit-mask-repeat: no-repeat;
 
     mask-image: url("FWB_Logo_Verti_Noir.png");
     mask-mode: alpha;
-    mask-size: contain;
+    mask-size: 100% 100%;
     mask-position: center;
     mask-repeat: no-repeat;
 }
 
-/* TEXTE FWB — QUATRE LIGNES */
+/* TEXTE FWB */
 
 .fwb-text {
     opacity: 0;
@@ -205,7 +203,7 @@ body {
     margin-top: 9px;
 }
 
-/* SURVOL SANS CLIC */
+/* APPARITION AU SURVOL */
 
 #fwb-panel:hover,
 #fwb-panel:focus-visible {
@@ -223,9 +221,7 @@ body {
     opacity: 1;
 }
 
-/* =========================================
-   TRAÎNÉE LUMINEUSE
-========================================= */
+/* TRAÎNÉE LUMINEUSE */
 
 #light-trail {
     position: fixed;
@@ -233,11 +229,8 @@ body {
     width: 100%;
     height: 100%;
     pointer-events: none;
-    opacity: 1;
     z-index: 20;
 }
-
-/* Aucun halo permanent au niveau du curseur */
 
 @media (hover: hover) and (pointer: fine) {
     body.light-active {
@@ -252,22 +245,18 @@ header {
     top: 0;
     left: 0;
     width: 100%;
-
     background: rgba(0,0,0,0.10);
-
     z-index: 30;
     cursor: default;
 }
 
 .navigation {
     min-height: 43px;
-
     padding: 0 5% 0 var(--left-axis);
 
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     gap: 20px;
 }
 
@@ -275,7 +264,6 @@ header {
 
 .logo-container {
     position: relative;
-
     width: 100px;
     height: 43px;
 
@@ -308,7 +296,6 @@ header {
     mask-repeat: no-repeat;
 
     transform: rotate(-90deg);
-
     clip-path: none;
 }
 
@@ -330,10 +317,9 @@ nav a {
 
     font-size: 13px;
     letter-spacing: 1px;
-
     white-space: nowrap;
-    transition: opacity 0.3s;
 
+    transition: opacity 0.3s;
     cursor: default;
 }
 
@@ -341,10 +327,7 @@ nav a:hover {
     opacity: 0.5;
 }
 
-/* =========================================
-   SÉLECTEUR DE LANGUES
-   Traductions désactivées provisoirement
-========================================= */
+/* MENU DES LANGUES */
 
 .language-selector {
     position: relative;
@@ -361,7 +344,6 @@ nav a:hover {
 
     background: transparent;
     border: 1px solid rgba(230,200,105,0.45);
-
     color: var(--gold);
 
     font-family: inherit;
@@ -369,7 +351,6 @@ nav a:hover {
     letter-spacing: 1px;
 
     cursor: pointer;
-
     transition: background 0.3s;
 }
 
@@ -383,7 +364,6 @@ nav a:hover {
 
 #language-menu {
     position: absolute;
-
     top: calc(100% + 8px);
     right: 0;
 
@@ -394,7 +374,6 @@ nav a:hover {
     border: 1px solid var(--gold);
 
     box-shadow: 0 5px 20px rgba(0,0,0,0.25);
-
     z-index: 50;
 }
 
@@ -404,20 +383,18 @@ nav a:hover {
 
 .language-option {
     display: block;
-
     width: 100%;
     padding: 9px 12px;
 
     border: none;
     background: transparent;
-
     color: var(--gold);
 
     font-family: inherit;
     font-size: 12px;
     letter-spacing: 1px;
-
     text-align: center;
+
     cursor: pointer;
 }
 
@@ -431,13 +408,10 @@ nav a:hover {
     background: rgba(230,200,105,0.10);
 }
 
-/* =========================================
-   FENÊTRE VIDÉO
-========================================= */
+/* FENÊTRE BANDE ANNONCE */
 
 #trailer-modal {
     box-sizing: border-box;
-
     width: min(85vw, 1100px);
     max-width: 94vw;
     max-height: 90vh;
@@ -446,11 +420,9 @@ nav a:hover {
 
     background: black;
     border: 1px solid var(--gold);
-
     color: var(--ivory);
 
     box-shadow: 0 0 40px rgba(0,0,0,0.8);
-
     cursor: default;
 }
 
@@ -464,13 +436,11 @@ nav a:hover {
     align-items: center;
 
     padding: 14px 20px;
-
     border-bottom: 1px solid rgba(230,200,105,0.35);
 }
 
 .modal-title {
     margin: 0;
-
     color: var(--ivory);
 
     font-size: 13px;
@@ -481,37 +451,29 @@ nav a:hover {
 #close-trailer {
     background: transparent;
     border: none;
-
     color: var(--gold);
 
     font-size: 28px;
     line-height: 1;
-
     cursor: pointer;
 }
 
 .video-container {
     position: relative;
-
     width: 100%;
     aspect-ratio: 16 / 9;
-
     background: black;
 }
 
 .video-container iframe {
     position: absolute;
     inset: 0;
-
     width: 100%;
     height: 100%;
-
     border: none;
 }
 
-/* =========================================
-   ADAPTATION AUX PETITS ÉCRANS
-========================================= */
+/* ADAPTATION AUX ÉCRANS */
 
 @media (max-width: 1100px) {
 
@@ -530,11 +492,9 @@ nav a:hover {
     :root {
         --left-axis: 10%;
         --title-width: 60%;
-        --title-center: 40%;
-
         --title-top: max(
             calc(50vh - 100px),
-            calc(var(--nav-bottom) + 100px)
+            calc(var(--nav-bottom) + 110px)
         );
     }
 
@@ -567,24 +527,20 @@ nav a:hover {
     }
 
     #trailer-button {
-        width: 110px;
-        height: 60px;
+        width: 154px;
+        height: 84px;
         font-size: 16px;
     }
 
     #fwb-panel {
-        right: 5%;
-        bottom: 5%;
-
         padding: 10px 12px;
-
         font-size: 10px;
         letter-spacing: 0;
     }
 
     .fwb-logo {
-        width: 48px;
-        height: 60px;
+        width: 96px;
+        height: 69px;
     }
 
     #trailer-modal {
@@ -605,28 +561,20 @@ nav a:hover {
        src="_Boucleflash_lucio_Fonk.mov">
 </video>
 
-<!-- VOILE BLANC -->
-
 <div id="video-veil" aria-hidden="true"></div>
 
 <!-- TITRE PRINCIPAL -->
 
 <div id="title-group">
-
     <img id="wordmark"
          src="homo-luciola-wordmark-gold-ivory-v3.svg"
          alt="Homo-Luciola">
-
 </div>
 
 <!-- BANDE ANNONCE -->
 
 <button id="trailer-button" type="button">
-
-    <span>
-        Bande<br>annonce
-    </span>
-
+    <span>Bande<br>annonce</span>
 </button>
 
 <!-- ENCART FWB -->
@@ -635,11 +583,8 @@ nav a:hover {
      tabindex="0"
      aria-label="Soutiens de la Fédération Wallonie-Bruxelles">
 
-    <div class="fwb-logo-container"
-         aria-hidden="true">
-
+    <div class="fwb-logo-container" aria-hidden="true">
         <div class="fwb-logo"></div>
-
     </div>
 
     <div class="fwb-text">
@@ -655,16 +600,13 @@ nav a:hover {
         </p>
 
     </div>
-
 </div>
 
 <!-- TRAÎNÉE LUMINEUSE -->
 
-<canvas id="light-trail"
-        aria-hidden="true">
-</canvas>
+<canvas id="light-trail" aria-hidden="true"></canvas>
 
-<!-- BARRE DE NAVIGATION -->
+<!-- NAVIGATION -->
 
 <header id="navigation-bar">
 
@@ -681,20 +623,12 @@ nav a:hover {
         <nav>
 
             <a href="#presentation">Présentation</a>
-
             <a href="#spectacle">Le spectacle</a>
-
             <a href="#equipe">Équipe</a>
-
             <a href="#medias">Médias</a>
-
             <a href="#dates">Dates</a>
-
             <a href="#diffusion">Diffusion</a>
-
             <a href="#contact">Contact</a>
-
-            <!-- SÉLECTEUR DE LANGUES -->
 
             <div class="language-selector">
 
@@ -705,59 +639,39 @@ nav a:hover {
                         aria-controls="language-menu">
 
                     <span>FR</span>
-
-                    <span class="language-arrow"
-                          aria-hidden="true">▾</span>
+                    <span class="language-arrow">▾</span>
 
                 </button>
 
                 <div id="language-menu" hidden>
 
-                    <button type="button"
-                            class="language-option"
+                    <button class="language-option"
                             data-lang="fr"
-                            aria-current="true"
-                            title="Français">FR</button>
+                            aria-current="true">FR</button>
 
-                    <button type="button"
-                            class="language-option"
-                            data-lang="en"
-                            title="English">EN</button>
+                    <button class="language-option"
+                            data-lang="en">EN</button>
 
-                    <button type="button"
-                            class="language-option"
-                            data-lang="es"
-                            title="Español">ES</button>
+                    <button class="language-option"
+                            data-lang="es">ES</button>
 
-                    <button type="button"
-                            class="language-option"
-                            data-lang="it"
-                            title="Italiano">IT</button>
+                    <button class="language-option"
+                            data-lang="it">IT</button>
 
-                    <button type="button"
-                            class="language-option"
-                            data-lang="pt"
-                            title="Português">PT</button>
+                    <button class="language-option"
+                            data-lang="pt">PT</button>
 
-                    <button type="button"
-                            class="language-option"
-                            data-lang="zh"
-                            title="中文">ZH</button>
+                    <button class="language-option"
+                            data-lang="zh">ZH</button>
 
-                    <button type="button"
-                            class="language-option"
-                            data-lang="ar"
-                            title="العربية">AR</button>
+                    <button class="language-option"
+                            data-lang="ar">AR</button>
 
-                    <button type="button"
-                            class="language-option"
-                            data-lang="hi"
-                            title="हिन्दी">HI</button>
+                    <button class="language-option"
+                            data-lang="hi">HI</button>
 
-                    <button type="button"
-                            class="language-option"
-                            data-lang="bn"
-                            title="বাংলা">BN</button>
+                    <button class="language-option"
+                            data-lang="bn">BN</button>
 
                 </div>
 
@@ -769,7 +683,7 @@ nav a:hover {
 
 </header>
 
-<!-- FENÊTRE BANDE ANNONCE -->
+<!-- FENÊTRE VIDÉO -->
 
 <dialog id="trailer-modal"
         aria-labelledby="trailer-title">
@@ -803,10 +717,22 @@ nav a:hover {
 
 <script>
 
-/* =========================================
-   MENU DES LANGUES
-   Aucune traduction pour le moment
-========================================= */
+/* ÉLÉMENTS PRINCIPAUX */
+
+const video =
+    document.getElementById("background-video");
+
+const header =
+    document.getElementById("navigation-bar");
+
+const wordmark =
+    document.getElementById("wordmark");
+
+const trailerButton =
+    document.getElementById("trailer-button");
+
+const fwbPanel =
+    document.getElementById("fwb-panel");
 
 const languageButton =
     document.getElementById("language-button");
@@ -814,8 +740,102 @@ const languageButton =
 const languageMenu =
     document.getElementById("language-menu");
 
-const languageOptions =
-    document.querySelectorAll(".language-option");
+const trailerModal =
+    document.getElementById("trailer-modal");
+
+const trailerPlayer =
+    document.getElementById("trailer-player");
+
+const closeTrailer =
+    document.getElementById("close-trailer");
+
+let navBottom = 43;
+let trailerOpen = false;
+
+/* ALIGNEMENT AUTOMATIQUE DES ENCARTS */
+
+function updateLayout() {
+
+    navBottom =
+        header.getBoundingClientRect().bottom;
+
+    document.documentElement.style.setProperty(
+        "--nav-bottom",
+        navBottom + "px"
+    );
+
+    const titleRect =
+        wordmark.getBoundingClientRect();
+
+    const languageRect =
+        languageButton.getBoundingClientRect();
+
+    /* Bande annonce centrée horizontalement
+       par rapport au titre */
+
+    trailerButton.style.left =
+        (titleRect.left + titleRect.width / 2) + "px";
+
+    /* Centrage vertical entre navigation et titre */
+
+    trailerButton.style.top =
+        ((navBottom + titleRect.top) / 2) + "px";
+
+    /* FWB : alignement sur le bord droit
+       du sélecteur de langues */
+
+    fwbPanel.style.right =
+        (window.innerWidth - languageRect.right) + "px";
+
+    /* FWB : alignement inférieur
+       sur le titre Homo-Luciola */
+
+    fwbPanel.style.bottom =
+        (window.innerHeight - titleRect.bottom) + "px";
+
+    /* Sur téléphone, éviter le chevauchement
+       entre le titre et l'encart FWB */
+
+    if (window.innerWidth <= 700) {
+
+        const panelRect =
+            fwbPanel.getBoundingClientRect();
+
+        if (
+            panelRect.left < titleRect.right &&
+            panelRect.top < titleRect.bottom
+        ) {
+
+            fwbPanel.style.bottom =
+                Math.max(
+                    10,
+                    window.innerHeight -
+                    titleRect.bottom -
+                    panelRect.height -
+                    20
+                ) + "px";
+        }
+    }
+}
+
+window.addEventListener("load", updateLayout);
+window.addEventListener("resize", updateLayout);
+wordmark.addEventListener("load", updateLayout);
+
+if (typeof ResizeObserver !== "undefined") {
+
+    const layoutObserver =
+        new ResizeObserver(updateLayout);
+
+    layoutObserver.observe(header);
+    layoutObserver.observe(wordmark);
+    layoutObserver.observe(languageButton);
+}
+
+updateLayout();
+
+/* MENU DES LANGUES */
+/* Traductions provisoirement désactivées */
 
 function closeLanguageMenu(returnFocus = false) {
 
@@ -826,9 +846,7 @@ function closeLanguageMenu(returnFocus = false) {
         "false"
     );
 
-    if (returnFocus) {
-        languageButton.focus();
-    }
+    if (returnFocus) languageButton.focus();
 }
 
 languageButton.addEventListener("click", () => {
@@ -843,116 +861,65 @@ languageButton.addEventListener("click", () => {
     );
 });
 
-languageOptions.forEach(option => {
+document.querySelectorAll(".language-option")
+    .forEach(option => {
 
-    option.addEventListener("click", () => {
+        option.addEventListener("click", () => {
 
-        /* Les traductions seront intégrées plus tard. */
-
-        closeLanguageMenu(true);
+            closeLanguageMenu(true);
+        });
     });
-});
 
 document.addEventListener("click", event => {
 
     if (!event.target.closest(".language-selector")) {
-
         closeLanguageMenu();
     }
 });
 
 document.addEventListener("keydown", event => {
 
-    if (event.key === "Escape") {
-
-        if (!languageMenu.hidden) {
-            closeLanguageMenu(true);
-        }
+    if (
+        event.key === "Escape" &&
+        !languageMenu.hidden
+    ) {
+        closeLanguageMenu(true);
     }
 });
 
-/* =========================================
-   VIDÉO DE FOND — VITESSE 20 %
-========================================= */
-
-const video =
-    document.getElementById("background-video");
+/* VIDÉO DE FOND À 20 % */
 
 video.defaultPlaybackRate = 0.20;
 video.playbackRate = 0.20;
 
 video.addEventListener("loadedmetadata", () => {
-
     video.playbackRate = 0.20;
 });
 
-/* =========================================
-   PARAMÈTRES DE LA TRAÎNÉE
-========================================= */
+/* PARAMÈTRES DE LA TRAÎNÉE */
 
 const canvas =
     document.getElementById("light-trail");
 
-const ctx = canvas.getContext("2d");
-
-const header =
-    document.getElementById("navigation-bar");
-
-/* Durée de persistance : 2 secondes */
+const ctx =
+    canvas.getContext("2d");
 
 const duration = 2000;
-
-/* Diamètre initial : 40 pixels */
-
 const initialDiameter = 40;
-
-/* Luminosité initiale : 85 % */
-
 const initialOpacity = 0.85;
-
-/* Espacement des points de la traînée */
-
 const spacing = 1.5;
 
 let trail = [];
 let previous = null;
 let remainingDistance = 0;
-let navBottom = 43;
-let trailerOpen = false;
+let lastMovement = 0;
 
-/* =========================================
-   HAUTEUR DE LA NAVIGATION
-========================================= */
-
-function updateNavigationHeight() {
-
-    navBottom =
-        header.getBoundingClientRect().bottom;
-
-    document.documentElement.style.setProperty(
-        "--nav-bottom",
-        navBottom + "px"
-    );
-}
-
-updateNavigationHeight();
-
-if (typeof ResizeObserver !== "undefined") {
-
-    const observer = new ResizeObserver(
-        updateNavigationHeight
-    );
-
-    observer.observe(header);
-}
-
-/* =========================================
-   ADAPTATION DU CANVAS
-========================================= */
+/* CANVAS */
 
 function resizeCanvas() {
 
-    const ratio = window.devicePixelRatio || 1;
+    const ratio =
+        window.devicePixelRatio || 1;
 
     canvas.width =
         Math.round(window.innerWidth * ratio);
@@ -968,7 +935,7 @@ function resizeCanvas() {
     previous = null;
     remainingDistance = 0;
 
-    updateNavigationHeight();
+    updateLayout();
 }
 
 resizeCanvas();
@@ -978,17 +945,18 @@ window.addEventListener(
     resizeCanvas
 );
 
-/* =========================================
-   TEXTURE GRANULEUSE IVOIRE
-   Aucune particule dispersée
-========================================= */
+/* TEXTURE LUMINEUSE DIFFUSE */
+
+/*
+   Diamètre initial : 40 pixels.
+   Point chaud central très discret.
+   Diffusion radiale douce.
+   Grain fin et homogène.
+   Aucune particule dispersée.
+*/
 
 const textureSize = 128;
-
 const grainTextures = [];
-
-/* Génération de plusieurs textures
-   pour éviter un motif répétitif */
 
 for (let variant = 0; variant < 12; variant++) {
 
@@ -1013,36 +981,49 @@ for (let variant = 0; variant < 12; variant++) {
 
         for (let x = 0; x < textureSize; x++) {
 
-            const dx = (x - center) / center;
-            const dy = (y - center) / center;
+            const dx =
+                (x - center) / center;
+
+            const dy =
+                (y - center) / center;
 
             const distance =
-                Math.sqrt(dx * dx + dy * dy);
+                Math.hypot(dx, dy);
 
             const index =
                 (y * textureSize + x) * 4;
 
             if (distance >= 1) continue;
 
-            /* Bordure progressive */
+            /* Diffusion radiale progressive */
 
-            const envelope =
-                Math.pow(1 - distance, 0.85);
+            const diffusion =
+                0.5 + 0.5 *
+                Math.cos(Math.PI * distance);
 
-            /* Grain intégré à la traînée */
+            /* Point chaud très atténué */
+
+            const hotPoint =
+                0.025 *
+                Math.exp(
+                    -distance * distance * 18
+                );
+
+            /* Grain homogène et peu contrasté */
 
             const grain =
-                0.15 + Math.random() * 0.85;
+                0.72 + Math.random() * 0.28;
 
             const opacity =
-                envelope * grain;
+                Math.min(
+                    1,
+                    diffusion * 0.24 + hotPoint
+                ) * grain;
 
-            /* Ivoire #F1EDDE */
+            /* Couleur ivoire */
 
             imageData.data[index] = 241;
-
             imageData.data[index + 1] = 237;
-
             imageData.data[index + 2] = 222;
 
             imageData.data[index + 3] =
@@ -1051,26 +1032,20 @@ for (let variant = 0; variant < 12; variant++) {
     }
 
     textureCtx.putImageData(
-        imageData,
-        0,
-        0
+        imageData, 0, 0
     );
 
     grainTextures.push(texture);
 }
 
-/* =========================================
-   CRÉATION DE LA TRAÎNÉE
-========================================= */
+/* CRÉATION DE LA TRAÎNÉE */
 
 function createTrailPoint(x, y, time) {
 
     trail.push({
 
         x: x,
-
         y: y,
-
         time: time,
 
         texture: Math.floor(
@@ -1080,7 +1055,7 @@ function createTrailPoint(x, y, time) {
     });
 }
 
-/* INTERRUPTION DE LA TRAÎNÉE */
+/* INTERRUPTION */
 
 function stopTrail() {
 
@@ -1092,9 +1067,7 @@ function stopTrail() {
     );
 }
 
-/* =========================================
-   DÉPLACEMENT DU CURSEUR
-========================================= */
+/* MOUVEMENT DE LA SOURIS */
 
 window.addEventListener("pointermove", event => {
 
@@ -1115,21 +1088,12 @@ window.addEventListener("pointermove", event => {
     ) {
 
         stopTrail();
-
         return;
     }
 
     const x = event.clientX;
     const y = event.clientY;
-
     const now = performance.now();
-
-    document.body.classList.add(
-        "light-active"
-    );
-
-    /* Aucun point lumineux
-       tant que la souris ne bouge pas */
 
     if (!previous) {
 
@@ -1145,14 +1109,19 @@ window.addEventListener("pointermove", event => {
     const dx = x - previous.x;
     const dy = y - previous.y;
 
-    const distance = Math.hypot(dx, dy);
+    const distance =
+        Math.hypot(dx, dy);
 
     if (distance === 0) return;
 
+    lastMovement = now;
+
+    document.body.classList.add(
+        "light-active"
+    );
+
     let position =
         spacing - remainingDistance;
-
-    /* Interpolation continue du déplacement */
 
     while (position <= distance) {
 
@@ -1206,32 +1175,33 @@ window.addEventListener(
     stopTrail
 );
 
-/* =========================================
-   ANIMATION DE LA TRAÎNÉE
-========================================= */
+/* ANIMATION DE LA TRAÎNÉE */
 
 function animate(now) {
 
     ctx.clearRect(
-
         0,
-
         0,
-
         window.innerWidth,
-
         window.innerHeight
-
     );
 
     if (trailerOpen) {
 
         requestAnimationFrame(animate);
-
         return;
     }
 
-    /* Suppression après deux secondes */
+    /* Retour du curseur normal à l'arrêt */
+
+    if (now - lastMovement > 120) {
+
+        document.body.classList.remove(
+            "light-active"
+        );
+    }
+
+    /* Disparition complète après deux secondes */
 
     trail = trail.filter(
 
@@ -1247,9 +1217,7 @@ function animate(now) {
     ctx.rect(
 
         0,
-
         navBottom,
-
         window.innerWidth,
 
         Math.max(
@@ -1261,34 +1229,25 @@ function animate(now) {
 
     ctx.clip();
 
-    /*
-       Mode de composition évitant
-       l'accumulation excessive de luminosité
-       entre les textures superposées.
-    */
-
     ctx.globalCompositeOperation = "lighten";
 
     for (const point of trail) {
 
-        const age = Math.max(
-            0,
-            now - point.time
-        );
+        const age =
+            Math.max(0, now - point.time);
 
-        const progress = Math.min(
-            1,
-            age / duration
-        );
+        const progress =
+            Math.min(1, age / duration);
 
-        const life = 1 - progress;
+        const life =
+            1 - progress;
 
         /* Diamètre : 40 px vers 0 px */
 
         const diameter =
             initialDiameter * life;
 
-        /* Luminosité : 85 % vers 0 % */
+        /* Luminosité : décroissance linéaire */
 
         const opacity =
             initialOpacity * life;
@@ -1317,33 +1276,12 @@ function animate(now) {
 
     ctx.restore();
 
-    /*
-       Aucun halo principal.
-       Aucun point lumineux permanent.
-       La traînée existante s'éteint
-       naturellement lorsque la souris s'arrête.
-    */
-
     requestAnimationFrame(animate);
 }
 
 requestAnimationFrame(animate);
 
-/* =========================================
-   OUVERTURE DE LA BANDE ANNONCE
-========================================= */
-
-const trailerButton =
-    document.getElementById("trailer-button");
-
-const trailerModal =
-    document.getElementById("trailer-modal");
-
-const trailerPlayer =
-    document.getElementById("trailer-player");
-
-const closeTrailer =
-    document.getElementById("close-trailer");
+/* OUVERTURE DE LA BANDE ANNONCE */
 
 let backgroundWasPlaying = false;
 
@@ -1354,7 +1292,6 @@ trailerButton.addEventListener("click", () => {
     trailerOpen = true;
 
     stopTrail();
-
     trail = [];
 
     canvas.style.visibility = "hidden";
@@ -1369,7 +1306,7 @@ trailerButton.addEventListener("click", () => {
         "https://www.youtube-nocookie.com/embed/cHj9Abdtr-w?autoplay=1&rel=0";
 });
 
-/* FERMETURE DE LA BANDE ANNONCE */
+/* FERMETURE */
 
 closeTrailer.addEventListener("click", () => {
 
