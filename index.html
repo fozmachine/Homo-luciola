@@ -48,10 +48,12 @@ body {
     z-index: 0;
 }
 
+/* VOILE BLANC À 5 % D'OPACITÉ */
+
 #video-veil {
     top: var(--nav-bottom);
     height: auto;
-    background: rgba(255,255,255,.1);
+    background: rgba(255,255,255,.05);
     z-index: 1;
 }
 
@@ -704,24 +706,16 @@ function fitSubtitle() {
         referenceSize + "px Arial";
 
     const textWidth = spans.reduce(
-
         (sum, span) =>
-
             sum +
-
             measureContext.measureText(
                 span.textContent
             ).width,
-
         0
     );
 
-    /* Réserve pour l'espacement entre les mots */
-
     const availableWidth =
         width * .89;
-
-    /* Taille ajustée à la largeur de Homo-Luciola */
 
     const fontSize =
         referenceSize *
@@ -914,9 +908,7 @@ const random = (a, b) =>
 /* CRÉATION DES LUCIOLES */
 
 const flies = Array.from(
-
     {length: fireflyCount},
-
     () => ({
         x: Math.random(),
         y: Math.random(),
