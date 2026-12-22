@@ -7,6 +7,8 @@
 
 <style>
 
+/* PARAMÈTRES GÉNÉRAUX */
+
 :root {
     --gold: #E6C869;
     --ivory: #F1EDDE;
@@ -80,29 +82,33 @@ body {
     pointer-events: none;
 }
 
-/* LIGNE DESCRIPTIVE */
+/* TEXTE DE PRÉSENTATION */
 
 #subtitle {
     position: absolute;
     bottom: calc(100% + 12px);
     left: 0;
     width: 100%;
+    color: var(--gold);
+    font-weight: normal;
+    font-size: 12px;
+    line-height: 1.5;
+    pointer-events: none;
+}
+
+.subtitle-line {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
+    width: 100%;
     white-space: nowrap;
-    color: var(--ivory);
-    font-weight: normal;
-    font-size: 12px;
-    line-height: 1.3;
-    pointer-events: none;
 }
 
 /* TRAÎNÉE LUMINEUSE */
 
 #light-trail {
     z-index: 40;
-    opacity: .7;
+    opacity: .8;
 }
 
 /* BANDE-ANNONCE */
@@ -111,22 +117,50 @@ body {
     position: fixed;
     transform: translate(-50%, -50%);
     box-sizing: border-box;
+
     width: 237px;
     height: 118px;
+
     border: 1px solid var(--gold);
     background: rgba(0,0,0,.35);
     color: var(--gold);
+
     font: 19px Arial;
     letter-spacing: 1px;
     line-height: 1.2;
-    text-align: center;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+
     z-index: 25;
-    transition: background .3s, box-shadow .3s;
+
+    transition:
+        background .3s,
+        box-shadow .3s;
 }
 
 #trailer-button:hover {
     background: rgba(0,0,0,.7);
     box-shadow: 0 0 18px #e6c86959;
+}
+
+.trailer-label {
+    text-align: center;
+}
+
+/* TRIANGLE DE LECTURE */
+
+.play-icon {
+    width: 0;
+    height: 0;
+
+    border-top: 10px solid transparent;
+    border-bottom: 10px solid transparent;
+    border-left: 15px solid var(--gold);
+
+    flex-shrink: 0;
 }
 
 /* ENCART FWB */
@@ -137,12 +171,15 @@ body {
     width: max-content;
     max-width: 90vw;
     padding: 3px;
+
     border: 1px solid var(--ivory);
     background: rgba(0,0,0,.35);
     color: var(--ivory);
+
     text-align: center;
     font-size: 12px;
     line-height: 1.5;
+
     z-index: 25;
     transition: background .35s;
 }
@@ -165,9 +202,11 @@ body {
 .fwb-logo-container {
     position: absolute;
     inset: 3px;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     opacity: 1;
     transition: opacity .35s;
     pointer-events: none;
@@ -178,8 +217,11 @@ body {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    filter: brightness(0) invert(94%)
-            sepia(10%) saturate(400%)
+
+    filter: brightness(0)
+            invert(94%)
+            sepia(10%)
+            saturate(400%)
             hue-rotate(350deg);
 }
 
@@ -212,25 +254,43 @@ header {
 .navigation {
     min-height: 43px;
     padding: 0 5% 0 var(--left-axis);
+
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
 }
 
+/* LOGO INTERACTIF — RETOUR À L'ACCUEIL */
+
 .logo-container {
     position: relative;
     width: 100px;
     height: 43px;
+
     flex-shrink: 0;
+
     display: flex;
     align-items: center;
+
+    text-decoration: none;
+    transition: opacity .3s;
+}
+
+.logo-container:hover {
+    opacity: .5;
+}
+
+.logo-container:focus-visible {
+    outline: 1px solid var(--gold);
+    outline-offset: 3px;
 }
 
 .logo {
     position: absolute;
     width: 73px;
     height: 73px;
+
     background: var(--gold);
 
     -webkit-mask: url("_Logo_holu.png")
@@ -240,6 +300,7 @@ header {
           center/contain no-repeat;
 
     mask-mode: luminance;
+
     transform: rotate(-90deg);
 }
 
@@ -247,6 +308,7 @@ nav {
     display: flex;
     align-items: center;
     justify-content: flex-end;
+
     gap: 25px;
     margin-left: auto;
     flex-wrap: wrap;
@@ -255,9 +317,11 @@ nav {
 nav a {
     color: var(--gold);
     text-decoration: none;
+
     font-size: 13px;
     letter-spacing: 1px;
     white-space: nowrap;
+
     transition: opacity .3s;
 }
 
@@ -276,6 +340,7 @@ nav a:hover {
 .language-option {
     background: transparent;
     color: var(--gold);
+
     font: 12px Arial;
     letter-spacing: 1px;
 }
@@ -289,9 +354,12 @@ nav a:hover {
     position: absolute;
     top: calc(100% + 8px);
     right: 0;
+
     min-width: 65px;
+
     background: rgba(0,0,0,.8);
     border: 1px solid var(--gold);
+
     padding: 4px 0;
 }
 
@@ -314,10 +382,13 @@ nav a:hover {
 
 #trailer-modal {
     box-sizing: border-box;
+
     width: min(85vw, 1100px);
     max-width: 94vw;
     max-height: 90vh;
+
     padding: 0;
+
     background: black;
     border: 1px solid var(--gold);
     color: var(--ivory);
@@ -332,6 +403,7 @@ nav a:hover {
     display: flex;
     justify-content: space-between;
     align-items: center;
+
     padding: 14px 20px;
     border-bottom: 1px solid #e6c86959;
 }
@@ -381,6 +453,7 @@ nav a:hover {
 
     :root {
         --title-width: 60%;
+
         --title-top: max(
             calc(50vh - 100px),
             calc(var(--nav-bottom) + 160px)
@@ -414,6 +487,12 @@ nav a:hover {
         width: 200px;
         height: 100px;
         font-size: 16px;
+    }
+
+    .play-icon {
+        border-top-width: 8px;
+        border-bottom-width: 8px;
+        border-left-width: 12px;
     }
 
     #fwb-panel {
@@ -450,13 +529,34 @@ nav a:hover {
 <div id="title-group">
 
     <div id="subtitle"
-         aria-label="Danse verticale · Vidéo-mapping interactif · Performance in situ">
+         aria-label="Une création collective à la croisée de la danse verticale, des arts visuels et numériques, et des arts urbains et pariétaux.">
 
-        <span>Danse verticale</span>
-        <span>·</span>
-        <span>Vidéo-mapping interactif</span>
-        <span>·</span>
-        <span>Performance in situ</span>
+        <div class="subtitle-line">
+            <span>Une</span>
+            <span>création</span>
+            <span>collective</span>
+            <span>à</span>
+            <span>la</span>
+            <span>croisée</span>
+            <span>de</span>
+            <span>la</span>
+            <span>danse</span>
+            <span>verticale,</span>
+        </div>
+
+        <div class="subtitle-line">
+            <span>des</span>
+            <span>arts</span>
+            <span>visuels</span>
+            <span>et</span>
+            <span>numériques,</span>
+            <span>et</span>
+            <span>des</span>
+            <span>arts</span>
+            <span>urbains</span>
+            <span>et</span>
+            <span>pariétaux.</span>
+        </div>
 
     </div>
 
@@ -468,8 +568,17 @@ nav a:hover {
 
 <!-- BANDE-ANNONCE -->
 
-<button id="trailer-button" type="button">
-    Bande<br>annonce
+<button id="trailer-button"
+        type="button"
+        aria-label="Voir la bande-annonce">
+
+    <span class="play-icon"
+          aria-hidden="true"></span>
+
+    <span class="trailer-label">
+        Bande<br>annonce
+    </span>
+
 </button>
 
 <!-- ENCART FWB -->
@@ -513,13 +622,14 @@ nav a:hover {
 
     <div class="navigation">
 
-        <div class="logo-container"
-             role="img"
-             aria-label="Homo-Luciola">
+        <a class="logo-container"
+           href="https://www.homoluciola.com/"
+           aria-label="Homo-Luciola — Retour à l'accueil">
 
-            <div class="logo"></div>
+            <div class="logo"
+                 aria-hidden="true"></div>
 
-        </div>
+        </a>
 
         <nav>
 
@@ -639,7 +749,7 @@ if (logo.complete && !logo.naturalWidth) {
     logo.src = "FWB_Logo_Verti_Noir.webp";
 }
 
-/* AJUSTEMENT TYPOGRAPHIQUE DU SOUS-TITRE */
+/* AJUSTEMENT TYPOGRAPHIQUE DU TEXTE */
 
 const measureCanvas =
     document.createElement("canvas");
@@ -654,31 +764,38 @@ function fitSubtitle() {
 
     if (!width) return;
 
-    const spans =
-        [...subtitle.querySelectorAll("span")];
+    const lines =
+        [...subtitle.querySelectorAll(".subtitle-line")];
 
     const referenceSize = 100;
 
     measureContext.font =
         referenceSize + "px Arial";
 
-    const totalWidth = spans.reduce(
+    const widths = lines.map(line => {
 
-        (sum, span) =>
+        const spans =
+            [...line.querySelectorAll("span")];
 
-            sum +
+        return spans.reduce(
 
-            measureContext.measureText(
-                span.textContent
-            ).width,
+            (sum, span) =>
 
-        0
+                sum +
 
-    );
+                measureContext.measureText(
+                    span.textContent
+                ).width,
 
-    /* Réserve pour les espaces entre les mots */
+            0
+        );
+    });
 
-    const availableWidth = width * .94;
+    const longestLine =
+        Math.max(...widths);
+
+    const availableWidth =
+        width * .91;
 
     const fontSize =
 
@@ -686,12 +803,10 @@ function fitSubtitle() {
 
         availableWidth /
 
-        totalWidth;
+        longestLine;
 
     subtitle.style.fontSize =
         fontSize + "px";
-
-    subtitle.style.letterSpacing = "0px";
 }
 
 /* ALIGNEMENT DES ENCARTS */
@@ -726,7 +841,7 @@ function layout() {
     button.style.left =
         t.left + t.width / 2 + "px";
 
-    /* Centrage entre navigation et sous-titre */
+    /* Centrage entre navigation et texte */
 
     button.style.top =
         (navBottom + s.top) / 2 + "px";
@@ -851,19 +966,27 @@ video.addEventListener(
     () => video.playbackRate = .2
 );
 
-/* PARAMÈTRES DES LUCIOLES */
+/* =========================================
+   PARAMÈTRES DES LUCIOLES
+========================================= */
 
 const firefliesEnabled = true;
 
-const fireflyCount = 60;
+const fireflyCount = 78;
 
-/* PARAMÈTRES DE LA TRAÎNÉE LUMINEUSE */
+const fireflyMinOpacity = .07;
+
+const fireflyMaxOpacity = .72;
+
+/* =========================================
+   PARAMÈTRES DE LA TRAÎNÉE LUMINEUSE
+========================================= */
 
 const duration = 3000;
 
 const initialDiameter = 80;
 
-const initialOpacity = .70;
+const initialOpacity = .80;
 
 const spacing = 1.5;
 
@@ -969,7 +1092,9 @@ if (typeof ResizeObserver !== "undefined") {
     observer.observe(wordmark);
 }
 
-/* TEXTURE DIFFUSE DE LA TRAÎNÉE */
+/* =========================================
+   TEXTURE VAPOREUSE DE LA TRAÎNÉE
+========================================= */
 
 const textures = [];
 
@@ -978,57 +1103,53 @@ for (let k = 0; k < 8; k++) {
     const t =
         document.createElement("canvas");
 
-    t.width = t.height = 128;
+    t.width = t.height = 192;
 
     const g =
         t.getContext("2d");
 
     const im =
-        g.createImageData(128, 128);
+        g.createImageData(192, 192);
 
-    for (let y = 0; y < 128; y++) {
+    for (let y = 0; y < 192; y++) {
 
-        for (let x = 0; x < 128; x++) {
+        for (let x = 0; x < 192; x++) {
 
             const r =
 
                 Math.hypot(
 
-                    x - 63.5,
+                    x - 95.5,
 
-                    y - 63.5
+                    y - 95.5
 
-                ) / 64;
+                ) / 96;
 
             const i =
-                (y * 128 + x) * 4;
+                (y * 192 + x) * 4;
 
             if (r >= 1) continue;
 
-            /* Diffusion progressive */
+            /* Dégradé radial continu */
 
             const profile =
 
                 Math.pow(
 
-                    1 - r * r,
+                    Math.cos(
+                        r * Math.PI / 2
+                    ),
 
-                    2.2
+                    2.8
 
                 );
 
-            /* Point chaud très discret */
-
-            const hotPoint =
-
-                .003 *
-
-                Math.exp(-r * r * 18);
-
-            /* Grain fin et homogène */
+            /* Grain très léger */
 
             const grain =
-                random(.85, 1);
+                random(.94, 1);
+
+            /* Aucun noyau lumineux distinct */
 
             im.data.set([
 
@@ -1042,7 +1163,9 @@ for (let k = 0; k < 8; k++) {
 
                     255 *
 
-                    (.12 * profile + hotPoint) *
+                    .14 *
+
+                    profile *
 
                     grain
 
@@ -1202,7 +1325,9 @@ window.addEventListener(
     stop
 );
 
-/* ANIMATION GÉNÉRALE */
+/* =========================================
+   ANIMATION GÉNÉRALE
+========================================= */
 
 let last = performance.now();
 
@@ -1277,7 +1402,7 @@ function animate(now) {
 
                 (initialDiameter - 1) * life;
 
-            /* Extinction progressive en 3 secondes */
+            /* Extinction progressive */
 
             ctx.globalAlpha = life;
 
@@ -1298,7 +1423,9 @@ function animate(now) {
 
         ctx.restore();
 
-        /* ANIMATION DES 60 LUCIOLES */
+        /* =================================
+           ANIMATION DES 78 LUCIOLES
+        ================================= */
 
         if (firefliesEnabled) {
 
@@ -1374,13 +1501,9 @@ function animate(now) {
 
                     (innerHeight - navBottom);
 
-                /* Pulsations indépendantes */
+                /* Pulsations lumineuses renforcées */
 
-                const a =
-
-                    .05 +
-
-                    .5 *
+                const pulse =
 
                     Math.pow(
 
@@ -1396,9 +1519,21 @@ function animate(now) {
 
                         ),
 
-                        4
+                        3.5
 
                     );
+
+                const a =
+
+                    fireflyMinOpacity +
+
+                    (
+
+                        fireflyMaxOpacity -
+
+                        fireflyMinOpacity
+
+                    ) * pulse;
 
                 const r = f.r;
 
@@ -1426,7 +1561,15 @@ function animate(now) {
 
                     .22,
 
-                    `rgba(241,237,222,${a * .55})`
+                    `rgba(241,237,222,${a * .65})`
+
+                );
+
+                g.addColorStop(
+
+                    .55,
+
+                    `rgba(241,237,222,${a * .20})`
 
                 );
 
