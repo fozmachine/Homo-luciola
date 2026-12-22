@@ -82,17 +82,20 @@ body {
     pointer-events: none;
 }
 
-/* TEXTE DE PRÉSENTATION */
+/* SURTITRE EN IVOIRE */
 
 #subtitle {
     position: absolute;
     bottom: calc(100% + 12px);
     left: 0;
     width: 100%;
-    color: var(--gold);
+
+    color: var(--ivory);
+
     font-weight: normal;
     font-size: 12px;
     line-height: 1.5;
+
     pointer-events: none;
 }
 
@@ -168,6 +171,7 @@ body {
 #fwb-panel {
     position: fixed;
     box-sizing: border-box;
+
     width: max-content;
     max-width: 90vw;
     padding: 3px;
@@ -241,13 +245,16 @@ body {
 }
 
 /* BARRE DE NAVIGATION */
+/* Fond noir à 5 % d'opacité */
 
 header {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
-    background: rgba(0,0,0,.1);
+
+    background: rgba(0,0,0,.05);
+
     z-index: 30;
 }
 
@@ -529,33 +536,23 @@ nav a:hover {
 <div id="title-group">
 
     <div id="subtitle"
-         aria-label="Une création collective à la croisée de la danse verticale, des arts visuels et numériques, et des arts urbains et pariétaux.">
+         aria-label="Danse verticale, pose longue photographique, mapping interactif et création sonore live.">
 
         <div class="subtitle-line">
-            <span>Une</span>
-            <span>création</span>
-            <span>collective</span>
-            <span>à</span>
-            <span>la</span>
-            <span>croisée</span>
-            <span>de</span>
-            <span>la</span>
-            <span>danse</span>
+            <span>Danse</span>
             <span>verticale,</span>
+            <span>pose</span>
+            <span>longue</span>
+            <span>photographique,</span>
         </div>
 
         <div class="subtitle-line">
-            <span>des</span>
-            <span>arts</span>
-            <span>visuels</span>
+            <span>mapping</span>
+            <span>interactif</span>
             <span>et</span>
-            <span>numériques,</span>
-            <span>et</span>
-            <span>des</span>
-            <span>arts</span>
-            <span>urbains</span>
-            <span>et</span>
-            <span>pariétaux.</span>
+            <span>création</span>
+            <span>sonore</span>
+            <span>live.</span>
         </div>
 
     </div>
@@ -749,7 +746,7 @@ if (logo.complete && !logo.naturalWidth) {
     logo.src = "FWB_Logo_Verti_Noir.webp";
 }
 
-/* AJUSTEMENT TYPOGRAPHIQUE DU TEXTE */
+/* AJUSTEMENT TYPOGRAPHIQUE DU SURTITRE */
 
 const measureCanvas =
     document.createElement("canvas");
@@ -841,7 +838,7 @@ function layout() {
     button.style.left =
         t.left + t.width / 2 + "px";
 
-    /* Centrage entre navigation et texte */
+    /* Centrage entre navigation et surtitre */
 
     button.style.top =
         (navBottom + s.top) / 2 + "px";
@@ -984,7 +981,19 @@ const fireflyMaxOpacity = .72;
 
 const duration = 3000;
 
-const initialDiameter = 80;
+/* Diamètre maximal sur le fond */
+
+const initialDiameter = 100;
+
+/* Diamètre maximal dans la navigation */
+
+const navigationDiameter = 50;
+
+/* Transition progressive entre les deux tailles */
+
+const transitionDistance = 35;
+
+/* Opacité maximale */
 
 const initialOpacity = .80;
 
@@ -1005,6 +1014,8 @@ let trail = [];
 let previous = null;
 
 let remaining = 0;
+
+let currentDiameter = initialDiameter;
 
 const random = (a, b) =>
 
@@ -1064,6 +1075,8 @@ function resize() {
 
     remaining = 0;
 
+    currentDiameter = initialDiameter;
+
     layout();
 }
 
@@ -1093,7 +1106,7 @@ if (typeof ResizeObserver !== "undefined") {
 }
 
 /* =========================================
-   TEXTURE VAPOREUSE DE LA TRAÎNÉE
+   TEXTURE TRÈS VAPOREUSE DE LA TRAÎNÉE
 ========================================= */
 
 const textures = [];
@@ -1103,53 +1116,61 @@ for (let k = 0; k < 8; k++) {
     const t =
         document.createElement("canvas");
 
-    t.width = t.height = 192;
+    t.width = t.height = 256;
 
     const g =
         t.getContext("2d");
 
     const im =
-        g.createImageData(192, 192);
+        g.createImageData(256, 256);
 
-    for (let y = 0; y < 192; y++) {
+    for (let y = 0; y < 256; y++) {
 
-        for (let x = 0; x < 192; x++) {
+        for (let x = 0; x < 256; x++) {
 
             const r =
 
                 Math.hypot(
 
-                    x - 95.5,
+                    x - 127.5,
 
-                    y - 95.5
+                    y - 127.5
 
-                ) / 96;
+                ) / 128;
 
             const i =
-                (y * 192 + x) * 4;
+                (y * 256 + x) * 4;
 
             if (r >= 1) continue;
 
-            /* Dégradé radial continu */
+            /* Diffusion radiale très progressive */
 
-            const profile =
+            const gaussian =
+
+                Math.exp(-3.2 * r * r);
+
+            /* Extinction douce à la périphérie */
+
+            const edge =
 
                 Math.pow(
 
-                    Math.cos(
-                        r * Math.PI / 2
-                    ),
+                    1 - r * r,
 
-                    2.8
+                    2
 
                 );
 
-            /* Grain très léger */
+            const profile =
+
+                gaussian * edge;
+
+            /* Grain presque imperceptible */
 
             const grain =
-                random(.94, 1);
+                random(.97, 1);
 
-            /* Aucun noyau lumineux distinct */
+            /* Aucun point chaud ni contour marqué */
 
             im.data.set([
 
@@ -1163,7 +1184,7 @@ for (let k = 0; k < 8; k++) {
 
                     255 *
 
-                    .14 *
+                    .095 *
 
                     profile *
 
@@ -1178,6 +1199,45 @@ for (let k = 0; k < 8; k++) {
     g.putImageData(im, 0, 0);
 
     textures.push(t);
+}
+
+/* =========================================
+   DIAMÈTRE ADAPTATIF DU HALO
+========================================= */
+
+function targetDiameter(y, inNavigation) {
+
+    if (inNavigation || y <= navBottom) {
+
+        return navigationDiameter;
+    }
+
+    /* Transition douce en sortant de la navigation */
+
+    const distance = y - navBottom;
+
+    const progress = Math.max(
+
+        0,
+
+        Math.min(
+            1,
+            distance / transitionDistance
+        )
+
+    );
+
+    const smooth =
+
+        progress *
+        progress *
+        (3 - 2 * progress);
+
+    return navigationDiameter +
+
+        (initialDiameter - navigationDiameter) *
+
+        smooth;
 }
 
 /* INTERRUPTION DE LA TRAÎNÉE */
@@ -1212,7 +1272,20 @@ window.addEventListener("pointermove", e => {
 
     const now = performance.now();
 
-    function add(x, y, time) {
+    const inNavigation =
+
+        Boolean(
+            e.target.closest("header")
+        );
+
+    const target =
+
+        targetDiameter(
+            y,
+            inNavigation
+        );
+
+    function add(x, y, time, diameter) {
 
         trail.push({
 
@@ -1221,6 +1294,8 @@ window.addEventListener("pointermove", e => {
             y,
 
             time,
+
+            diameter,
 
             texture: textures[
 
@@ -1239,9 +1314,16 @@ window.addEventListener("pointermove", e => {
 
     if (!previous) {
 
+        currentDiameter = target;
+
         if (e.movementX || e.movementY) {
 
-            add(x, y, now);
+            add(
+                x,
+                y,
+                now,
+                currentDiameter
+            );
         }
 
         previous = {
@@ -1250,7 +1332,9 @@ window.addEventListener("pointermove", e => {
 
             y,
 
-            time: now
+            time: now,
+
+            diameter: currentDiameter
 
         };
 
@@ -1266,6 +1350,31 @@ window.addEventListener("pointermove", e => {
 
     if (!d) return;
 
+    /* Variation progressive du diamètre */
+
+    const smoothing =
+
+        1 - Math.exp(-d / 18);
+
+    currentDiameter +=
+
+        (target - currentDiameter) *
+
+        smoothing;
+
+    /* Limitation dans la barre de navigation */
+
+    if (inNavigation || y <= navBottom) {
+
+        currentDiameter = Math.min(
+
+            currentDiameter,
+
+            navigationDiameter
+
+        );
+    }
+
     for (
 
         let p = spacing - remaining;
@@ -1278,11 +1387,36 @@ window.addEventListener("pointermove", e => {
 
         const f = p / d;
 
+        const px =
+            previous.x + dx * f;
+
+        const py =
+            previous.y + dy * f;
+
+        let diameter =
+
+            previous.diameter +
+
+            (currentDiameter - previous.diameter) *
+
+            f;
+
+        if (py <= navBottom) {
+
+            diameter = Math.min(
+
+                diameter,
+
+                navigationDiameter
+
+            );
+        }
+
         add(
 
-            previous.x + dx * f,
+            px,
 
-            previous.y + dy * f,
+            py,
 
             Math.max(
 
@@ -1292,7 +1426,10 @@ window.addEventListener("pointermove", e => {
 
                 (now - previous.time) * f
 
-            )
+            ),
+
+            diameter
+
         );
     }
 
@@ -1305,7 +1442,9 @@ window.addEventListener("pointermove", e => {
 
         y,
 
-        time: now
+        time: now,
+
+        diameter: currentDiameter
 
     };
 
@@ -1394,15 +1533,15 @@ function animate(now) {
 
                 ) / duration;
 
-            /* Diamètre décroissant de 80 à 1 px */
+            /* Réduction progressive jusqu'à 1 pixel */
 
             const d =
 
                 1 +
 
-                (initialDiameter - 1) * life;
+                (p.diameter - 1) * life;
 
-            /* Extinction progressive */
+            /* Extinction progressive en 3 secondes */
 
             ctx.globalAlpha = life;
 
@@ -1501,7 +1640,7 @@ function animate(now) {
 
                     (innerHeight - navBottom);
 
-                /* Pulsations lumineuses renforcées */
+                /* Pulsations lumineuses */
 
                 const pulse =
 
