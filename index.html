@@ -25,6 +25,7 @@ body {
     background: black;
     font-family: Arial, sans-serif;
     overflow: hidden;
+    touch-action: pinch-zoom;
 }
 
 /* VIDÉO DE FOND */
@@ -540,8 +541,6 @@ nav a:hover {
         bottom: calc(100% + 8px);
     }
 
-    /* BANDE-ANNONCE : OPACITÉ À 50 % */
-
     #trailer-button {
         transform: none;
         width: 148.5px;
@@ -604,8 +603,6 @@ nav a:hover {
        and (max-height: 600px)
        and (max-width: 1200px)
        and (pointer: coarse) {
-
-    /* BANDE-ANNONCE : OPACITÉ À 50 % */
 
     #trailer-button {
         transform: none;
@@ -1235,7 +1232,7 @@ function layout() {
                 20
             );
 
-        /* FWB aligné à droite sur le menu des langues */
+        /* FWB aligné à droite */
 
         panel.style.left = "auto";
         panel.style.right = rightMargin + "px";
@@ -1245,7 +1242,7 @@ function layout() {
         panel.style.height = panelHeight + "px";
         panel.style.maxWidth = "none";
 
-        /* Bande-annonce alignée à gauche sur le titre */
+        /* Bande-annonce alignée à gauche */
 
         button.style.left = t.left + "px";
         button.style.right = "auto";
@@ -1274,8 +1271,6 @@ function layout() {
         const rightMargin =
             innerWidth - l.right;
 
-        /* Mesure des dimensions normales de l'encart FWB */
-
         panel.style.width = "max-content";
 
         panel.style.maxWidth =
@@ -1288,8 +1283,6 @@ function layout() {
 
         const fwbText =
             panel.querySelector(".fwb-text");
-
-        /* Mesure du panneau avant réduction */
 
         fwbText.style.position = "relative";
         fwbText.style.width = "max-content";
@@ -1308,15 +1301,11 @@ function layout() {
 
         fwbText.removeAttribute("style");
 
-        /* Réduction de 50 % en largeur et en hauteur */
-
         const reducedWidth =
             normalPanelWidth * .5;
 
         const reducedHeight =
             normalPanelHeight * .5;
-
-        /* Conservation de l'alignement vertical du FWB */
 
         const bottomPosition =
             Math.max(
@@ -1331,9 +1320,6 @@ function layout() {
         panel.style.width = reducedWidth + "px";
         panel.style.height = reducedHeight + "px";
         panel.style.maxWidth = "none";
-
-        /* Bande-annonce en haut à droite */
-        /* Dimensions normales conservées */
 
         button.style.left = "auto";
         button.style.right = rightMargin + "px";
@@ -1375,7 +1361,6 @@ function layout() {
 }
 
 /* MENU DES LANGUES */
-/* Traductions désactivées */
 
 for (const s of [
     "FR", "EN", "ES",
@@ -1499,6 +1484,7 @@ let trail = [];
 let previous = null;
 let remaining = 0;
 let currentDiameter = initialDiameter;
+let activeTouch = null;
 
 const random = (a, b) =>
     a + Math.random() * (b - a);
@@ -1517,8 +1503,6 @@ function fireflyRadius(index) {
 
     return random(12, 24);
 }
-
-/* CRÉATION DES 62 LUCIOLES */
 
 const flies = Array.from(
     {length: fireflyCount},
@@ -1555,6 +1539,7 @@ function resize() {
     trail = [];
     previous = null;
     remaining = 0;
+    activeTouch = null;
     currentDiameter = initialDiameter;
 
     layout();
@@ -1563,8 +1548,6 @@ function resize() {
 window.addEventListener("resize", resize);
 window.addEventListener("load", resize);
 wordmark.addEventListener("load", layout);
-
-/* ACTUALISATION LORS DE LA ROTATION DU TÉLÉPHONE */
 
 window.addEventListener("orientationchange", () => {
 
@@ -1650,16 +1633,61 @@ for (let k = 0; k < 8; k++) {
     textures.push(t);
 }
 
+/* ZONES INTERACTIVES */
+/* Navigation, bande-annonce et FWB */
+
+function interactiveRects() {
+
+    return [
+        button.getBoundingClientRect(),
+        panel.getBoundingClientRect()
+    ];
+}
+
+function inReducedZone(x, y, rects) {
+
+    if (y <= navBottom) return true;
+
+    return rects.some(r =>
+        x >= r.left &&
+        x <= r.right &&
+        y >= r.top &&
+        y <= r.bottom
+    );
+}
+
 /* DIAMÈTRE ADAPTATIF DU HALO */
+/* 100 pixels normalement */
+/* 50 pixels dans les zones interactives */
 
-function targetDiameter(y, inNavigation) {
+function targetDiameter(x, y, rects) {
 
-    if (inNavigation || y <= navBottom) {
+    if (inReducedZone(x, y, rects)) {
 
         return navigationDiameter;
     }
 
-    const distance = y - navBottom;
+    let distance = Math.max(0, y - navBottom);
+
+    for (const r of rects) {
+
+        const dx = Math.max(
+            r.left - x,
+            0,
+            x - r.right
+        );
+
+        const dy = Math.max(
+            r.top - y,
+            0,
+            y - r.bottom
+        );
+
+        distance = Math.min(
+            distance,
+            Math.hypot(dx, dy)
+        );
+    }
 
     const progress =
         Math.max(
@@ -1688,50 +1716,123 @@ function stop() {
     remaining = 0;
 }
 
-/* DÉPLACEMENT DE LA SOURIS */
+/* AJOUT D'UNE EMPREINTE LUMINEUSE */
 
-window.addEventListener("pointermove", e => {
+function addTrailPoint(x, y, time, diameter) {
 
-    if (e.pointerType !== "mouse" || opened) {
+    trail.push({
+        x,
+        y,
+        time,
+        diameter,
+        texture: textures[
+            Math.floor(
+                Math.random() *
+                textures.length
+            )
+        ]
+    });
+}
 
+/* CONTACT DU DOIGT AVEC L'ÉCRAN */
+
+window.addEventListener("pointerdown", e => {
+
+    if (e.pointerType !== "touch") return;
+
+    if (!e.isPrimary) {
+
+        activeTouch = null;
         stop();
 
         return;
     }
 
+    if (opened) return;
+
+    activeTouch = e.pointerId;
+
+    stop();
+
     const x = e.clientX;
     const y = e.clientY;
     const now = performance.now();
 
-    const inNavigation =
-        Boolean(e.target.closest("header"));
+    const rects = interactiveRects();
+
+    currentDiameter =
+        targetDiameter(x, y, rects);
+
+    previous = {
+        x,
+        y,
+        time: now,
+        diameter: currentDiameter
+    };
+
+}, {passive: true});
+
+/* FIN DU CONTACT TACTILE */
+
+function endTouch(e) {
+
+    if (e.pointerType !== "touch") return;
+
+    if (e.pointerId === activeTouch) {
+
+        activeTouch = null;
+
+        stop();
+    }
+}
+
+window.addEventListener(
+    "pointerup", endTouch
+);
+
+window.addEventListener(
+    "pointercancel", endTouch
+);
+
+/* DÉPLACEMENT DE LA SOURIS ET DU DOIGT */
+
+window.addEventListener("pointermove", e => {
+
+    if (!e.isPrimary || opened) return;
+
+    if (
+        e.pointerType !== "mouse" &&
+        e.pointerType !== "touch"
+    ) return;
+
+    if (
+        e.pointerType === "touch" &&
+        e.pointerId !== activeTouch
+    ) return;
+
+    const x = e.clientX;
+    const y = e.clientY;
+    const now = performance.now();
+
+    const rects = interactiveRects();
+
+    const reduced =
+        inReducedZone(x, y, rects);
 
     const target =
-        targetDiameter(y, inNavigation);
-
-    function add(x, y, time, diameter) {
-
-        trail.push({
-            x,
-            y,
-            time,
-            diameter,
-            texture: textures[
-                Math.floor(
-                    Math.random() *
-                    textures.length
-                )
-            ]
-        });
-    }
+        targetDiameter(x, y, rects);
 
     if (!previous) {
 
         currentDiameter = target;
 
-        if (e.movementX || e.movementY) {
+        if (
+            e.pointerType === "touch" ||
+            e.movementX ||
+            e.movementY
+        ) {
 
-            add(
+            addTrailPoint(
                 x,
                 y,
                 now,
@@ -1762,13 +1863,10 @@ window.addEventListener("pointermove", e => {
         (target - currentDiameter) *
         smoothing;
 
-    if (inNavigation || y <= navBottom) {
+    if (reduced) {
 
         currentDiameter =
-            Math.min(
-                currentDiameter,
-                navigationDiameter
-            );
+            navigationDiameter;
     }
 
     for (
@@ -1790,16 +1888,19 @@ window.addEventListener("pointermove", e => {
             (currentDiameter - previous.diameter) *
             f;
 
-        if (py <= navBottom) {
+        if (inReducedZone(px, py, rects)) {
 
-            diameter =
-                Math.min(
-                    diameter,
-                    navigationDiameter
-                );
+            diameter = navigationDiameter;
+
+        } else {
+
+            diameter = Math.min(
+                diameter,
+                targetDiameter(px, py, rects)
+            );
         }
 
-        add(
+        addTrailPoint(
             px,
             py,
             Math.max(
@@ -1825,13 +1926,18 @@ window.addEventListener("pointermove", e => {
 
         trail = trail.slice(-10000);
     }
-});
+
+}, {passive: true});
 
 document.documentElement.addEventListener(
     "pointerleave", stop
 );
 
-window.addEventListener("blur", stop);
+window.addEventListener("blur", () => {
+
+    activeTouch = null;
+    stop();
+});
 
 /* ANIMATION GÉNÉRALE */
 
@@ -2002,6 +2108,8 @@ button.onclick = () => {
     closeMenu();
 
     opened = true;
+
+    activeTouch = null;
 
     stop();
 
