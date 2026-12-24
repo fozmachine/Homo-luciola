@@ -7,7 +7,6 @@
 <title>Homo-Luciola</title>
 
 <style>
-
 :root {
     --gold: #E6C869;
     --ivory: #F1EDDE;
@@ -54,15 +53,6 @@ body {
     z-index: 0;
 }
 
-/* ZOOM PRÉSENTATION */
-
-#presentation-video {
-    transform: scale(1.05);
-    transform-origin: top left;
-}
-
-/* VOILE DE L'ACCUEIL */
-
 #video-veil {
     top: var(--nav-bottom);
     height: auto;
@@ -70,12 +60,17 @@ body {
     z-index: 1;
 }
 
-/* BRUME GRISE DE LA PRÉSENTATION */
+/* ZOOM ET BRUME DE LA PRÉSENTATION */
+
+#presentation-video {
+    transform: scale(1.05);
+    transform-origin: top left;
+}
 
 #presentation-video:not([hidden]) ~ #video-veil {
-    background: rgba(128,128,128,.05);
-    backdrop-filter: blur(1px);
-    -webkit-backdrop-filter: blur(1px);
+    background: rgba(255,255,255,.20);
+    backdrop-filter: blur(1.15px);
+    -webkit-backdrop-filter: blur(1.15px);
 }
 
 #fireflies {
@@ -138,7 +133,7 @@ body {
 
 #presentation-panel {
     box-sizing: border-box;
-    width: min(850px, 78vw);
+    width: min(950px, 85vw);
     height: auto;
     max-height: 100%;
     overflow-y: auto;
@@ -146,7 +141,7 @@ body {
     border: 1px solid var(--gold);
     background: rgba(0,0,0,.50);
     color: var(--ivory);
-    font-size: 18px;
+    font-size: 20px;
     font-weight: normal;
     line-height: 1.75;
     text-align: left;
@@ -290,14 +285,14 @@ body {
     transition: opacity 0s linear .5s;
 }
 
-/* BARRE DE NAVIGATION — 25 % */
+/* BARRE DE NAVIGATION À 45 % */
 
 header {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
-    background: rgba(0,0,0,.25);
+    background: rgba(0,0,0,.45);
     z-index: 30;
 }
 
@@ -672,16 +667,14 @@ nav a[aria-current="page"] {
         letter-spacing: 1px;
     }
 
-    /* PRÉSENTATION SUR TÉLÉPHONE */
-
     #presentation {
         padding: 20px 3%;
     }
 
     #presentation-panel {
-        width: 90vw;
+        width: 100%;
         padding: 20px;
-        font-size: 15px;
+        font-size: 17px;
         line-height: 1.65;
     }
 
@@ -734,9 +727,9 @@ nav a[aria-current="page"] {
     }
 
     #presentation-panel {
-        width: 85vw;
+        width: 85%;
         padding: 18px 25px;
-        font-size: 14px;
+        font-size: 16px;
         line-height: 1.6;
     }
 
@@ -750,15 +743,13 @@ nav a[aria-current="page"] {
 
 <body>
 
-<!-- VIDÉO DE FOND ACCUEIL -->
+<!-- VIDÉOS DE FOND -->
 
 <video id="background-video"
        autoplay muted loop playsinline
        preload="auto"
        src="_Boucleflash_lucio_Fonk.mov">
 </video>
-
-<!-- VIDÉO DE FOND PRÉSENTATION -->
 
 <video id="presentation-video"
        muted loop playsinline
@@ -1590,7 +1581,7 @@ document.addEventListener("pointerdown", e => {
     }
 });
 
-/* VITESSE DES VIDÉOS */
+/* LES DEUX VIDÉOS À 20 % */
 
 const homeVideoSpeed = .2;
 const presentationVideoSpeed = .2;
