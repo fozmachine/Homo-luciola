@@ -140,6 +140,7 @@ nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 
     #presentation-panel { width: 85%; padding: 18px 25px; font-size: 16px; line-height: 1.6; }
     #presentation-panel p + p { margin-top: 15px; }
 }
+#spectacle{position:fixed;inset:var(--nav-bottom) 0 0;z-index:10;overflow-y:auto;touch-action:pan-y pinch-zoom;background:rgba(0,0,0,.86);color:var(--ivory);padding:clamp(20px,5vw,70px) 8%;line-height:1.7}#spectacle article{max-width:1000px;margin:auto}#spectacle h1,#spectacle h2{color:var(--gold);font-weight:normal;letter-spacing:1px}#spectacle h2{margin-top:2em}#spectacle a{color:var(--gold)}#spectacle .forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px}#spectacle figure{margin:12px 0}#spectacle img{width:100%;height:auto;display:block}#spectacle figcaption{font-size:12px;color:var(--ivory)}
 </style>
 </head>
 <body>
@@ -190,6 +191,7 @@ nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 
     </a>
 </section>
 
+<section id="spectacle" hidden aria-label="Spectacle"><article><h1>Homo-Luciola — Spectacle</h1><h2>Le spectacle</h2><p>Homo-Luciola est une création pluridisciplinaire où danse verticale, images projetées, lumière et son composent une écriture vivante. Le corps suspendu devient pinceau lumineux, et l’architecture devient surface d’apparition. Chaque représentation s’écrit avec le lieu, dans un dialogue entre geste, image, espace et perception.</p><h2>L’univers dramaturgique</h2><p>Homo-Luciola imagine un être hybride, entre humain et luciole, pour traverser une histoire sensible de l’humanité, de ses images et de ses techniques. La pièce se tient au bord du magique et du rationnel, du réel et de l’imaginaire, du présent et des traces du passé.</p><h2>Le langage artistique</h2><p>La danse verticale rencontre la Fōz Machine : les gestes lumineux sont captés, transformés et projetés en temps réel. Le mur n’est plus un simple décor, mais un partenaire. Le son, le mouvement et l’image se répondent dans une composition sensible au contexte et au rythme du public.</p><h2>Les formes du spectacle</h2><div class="forms"><div><h3>En espace public</h3><p>La forme courte, 15 minutes, convient notamment aux festivals nocturnes, fêtes des lumières et événements de mapping. Elle peut être répétée une fois par heure. La forme longue, 45 minutes, peut aussi y être jouée une ou deux fois maximum dans la soirée.</p></div><div><h3>Au théâtre</h3><p>Seule la forme longue de 45 minutes est proposée.</p></div></div></article></section>
 <!-- BANDE-ANNONCE -->
 <button id="trailer-button" type="button" aria-label="Voir la bande-annonce">
     <span class="play-icon" aria-hidden="true"></span>
@@ -237,7 +239,7 @@ nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 
                 </svg>
             </button>
             <a id="presentation-link" href="#presentation">Présentation</a>
-            <a href="#spectacle">Spectacle</a>
+            <a id="spectacle-link" href="#spectacle">Spectacle</a>
             <a href="#equipe">Équipe</a>
             <a href="#medias">Médias</a>
             <a href="#dates">Dates</a>
@@ -901,11 +903,15 @@ function showSection(section) {
     closeMenu();
     currentSection = section;
     const isPresentation = section === "presentation";
-    titleGroup.hidden = isPresentation;
-    button.hidden = isPresentation;
-    panel.hidden = isPresentation;
+    const isSpectacle = section === "spectacle";
+    $("spectacle").hidden = !isSpectacle;
+    $("spectacle-link").toggleAttribute("aria-current", isSpectacle);
+    if(isSpectacle) $("spectacle-link").setAttribute("aria-current","page");
+    titleGroup.hidden = isPresentation || isSpectacle;
+    button.hidden = isPresentation || isSpectacle;
+    panel.hidden = isPresentation || isSpectacle;
     presentation.hidden = !isPresentation;
-    video.hidden = isPresentation;
+    video.hidden = isPresentation || isSpectacle;
     presentationVideo.hidden = !isPresentation;
     if (isPresentation) {
         video.pause();
@@ -922,7 +928,8 @@ function showSection(section) {
             video.play().catch(() => {});
         }
         presentationLink.removeAttribute( "aria-current" );
-        document.title = "Homo-Luciola";
+        document.title = isSpectacle ? "Homo-Luciola — Spectacle" : "Homo-Luciola";
+        if(isSpectacle) video.pause();
     }
     stop();
     layout();
@@ -951,6 +958,7 @@ homeLink.addEventListener("click", e => {
 /* En attente de création */
 for (const link of navigation.querySelectorAll("a")) {
     if (link === presentationLink) continue;
+    if (link.id === "spectacle-link") { link.addEventListener("click", e => { e.preventDefault(); if(location.hash !== "#spectacle") history.pushState(null,"","#spectacle"); showSection("spectacle"); }); continue; }
     link.addEventListener("click", e => {
         e.preventDefault();
         closeMenu();
@@ -959,7 +967,7 @@ for (const link of navigation.querySelectorAll("a")) {
 
 /* HISTORIQUE DU NAVIGATEUR */
 function restoreSection() {
-    showSection( location.hash === "#presentation" ? "presentation" : "home" );
+    showSection( location.hash === "#presentation" ? "presentation" : location.hash === "#spectacle" ? "spectacle" : "home" );
 }
 window.addEventListener( "popstate", restoreSection );
 window.addEventListener( "hashchange", restoreSection );
