@@ -123,6 +123,8 @@ body {
     left: 0;
     right: 0;
     display: flex;
+    flex-direction: column;
+    gap: 15px;
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
@@ -135,6 +137,7 @@ body {
     box-sizing: border-box;
     width: min(950px, 85vw);
     height: auto;
+    min-height: 0;
     max-height: 100%;
     overflow-y: auto;
     padding: 35px 40px;
@@ -157,6 +160,26 @@ body {
 
 #presentation-panel p + p {
     margin-top: 24px;
+}
+
+/* LIEN PDF DE PRÉSENTATION */
+
+#presentation-pdf {
+    color: var(--gold);
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-align: center;
+    text-decoration: none;
+    pointer-events: auto;
+    flex-shrink: 0;
+    max-width: 100%;
+    transition: opacity .3s;
+}
+
+#presentation-pdf:hover,
+#presentation-pdf:focus-visible {
+    opacity: .7;
+    text-decoration: underline;
 }
 
 /* TRAÎNÉE LUMINEUSE */
@@ -816,6 +839,13 @@ nav a[aria-current="page"] {
 
     </div>
 
+    <a id="presentation-pdf"
+       href="Luciola_Diff_2026.pdf"
+       target="_blank"
+       rel="noopener noreferrer">
+        Télécharger le dossier de présentation (PDF)
+    </a>
+
 </section>
 
 <!-- BANDE-ANNONCE -->
@@ -981,6 +1011,7 @@ const video = $("background-video");
 const presentationVideo = $("presentation-video");
 const presentation = $("presentation");
 const presentationPanel = $("presentation-panel");
+const presentationPdf = $("presentation-pdf");
 const presentationLink = $("presentation-link");
 const homeLink = $("home-link");
 const titleGroup = $("title-group");
@@ -1027,7 +1058,6 @@ audio.defaultPlaybackRate = 1;
 audio.loop = true;
 
 function updateSoundToggle() {
-
     soundToggle.setAttribute(
         "aria-pressed",
         String(soundEnabled)
@@ -1042,13 +1072,11 @@ function updateSoundToggle() {
 }
 
 async function playAmbientSound() {
-
     if (!soundEnabled || opened) return;
 
     const request = ++soundRequest;
 
     try {
-
         await audio.play();
 
         if (!soundEnabled || opened) {
@@ -1056,7 +1084,6 @@ async function playAmbientSound() {
         }
 
     } catch (error) {
-
         if (request !== soundRequest) return;
         if (error.name === "AbortError") return;
 
@@ -1071,31 +1098,23 @@ async function playAmbientSound() {
 }
 
 function pauseAmbientSound() {
-
     soundRequest++;
     audio.pause();
 }
 
 soundToggle.addEventListener("click", () => {
-
     soundEnabled = !soundEnabled;
-
     updateSoundToggle();
 
     if (soundEnabled && !opened) {
-
         playAmbientSound();
-
     } else {
-
         pauseAmbientSound();
     }
 });
 
 audio.addEventListener("error", () => {
-
     soundEnabled = false;
-
     pauseAmbientSound();
     updateSoundToggle();
 
@@ -1117,19 +1136,14 @@ document.body.style.setProperty(
 /* LOGO FWB */
 
 logo.addEventListener("error", () => {
-
     if (!logo.dataset.fallback) {
-
         logo.dataset.fallback = "true";
-
         logo.src = "FWB_Logo_Verti_Noir.webp";
     }
 });
 
 if (logo.complete && !logo.naturalWidth) {
-
     logo.dataset.fallback = "true";
-
     logo.src = "FWB_Logo_Verti_Noir.webp";
 }
 
@@ -1142,7 +1156,6 @@ const mobileSubtitle =
     "Danse verticale, création sonore live, pose longue et mapping interactif.";
 
 function updateSubtitle() {
-
     const text = mobileQuery.matches
         ? mobileSubtitle
         : desktopSubtitle;
@@ -1159,12 +1172,10 @@ function updateSubtitle() {
     line.replaceChildren();
 
     for (const word of text.split(" ")) {
-
         const span =
             document.createElement("span");
 
         span.textContent = word;
-
         line.append(span);
     }
 }
@@ -1178,7 +1189,6 @@ const measureContext =
     measureCanvas.getContext("2d");
 
 function fitSubtitle() {
-
     const width =
         wordmark.getBoundingClientRect().width;
 
@@ -1212,14 +1222,11 @@ function fitSubtitle() {
 /* AJUSTEMENT DE LA NAVIGATION MOBILE */
 
 function fitMobileNavigation() {
-
     const root = document.documentElement;
 
     if (!mobileQuery.matches) {
-
         root.style.removeProperty("--mobile-nav-font");
         root.style.removeProperty("--mobile-nav-gap");
-
         return;
     }
 
@@ -1239,7 +1246,6 @@ function fitMobileNavigation() {
         navigation.children.length - 1;
 
     while (fontSize >= 4) {
-
         measureContext.font =
             fontSize + "px Arial";
 
@@ -1286,7 +1292,6 @@ function fitMobileNavigation() {
 /* ALIGNEMENT DES ÉLÉMENTS */
 
 function layout() {
-
     fitMobileNavigation();
     updateSubtitle();
 
@@ -1302,18 +1307,14 @@ function layout() {
 
     fitSubtitle();
 
-    const t =
-        wordmark.getBoundingClientRect();
-
-    const s =
-        subtitle.getBoundingClientRect();
+    const t = wordmark.getBoundingClientRect();
+    const s = subtitle.getBoundingClientRect();
 
     const p =
         document.querySelector("nav a")
                 .getBoundingClientRect();
 
-    const l =
-        lang.getBoundingClientRect();
+    const l = lang.getBoundingClientRect();
 
     button.style.left = "";
     button.style.right = "";
@@ -1333,7 +1334,6 @@ function layout() {
     /* TÉLÉPHONE EN MODE PORTRAIT */
 
     if (mobileQuery.matches) {
-
         const rightMargin =
             innerWidth - l.right;
 
@@ -1402,7 +1402,6 @@ function layout() {
     /* TÉLÉPHONE EN MODE PAYSAGE */
 
     if (landscapeQuery.matches) {
-
         const rightMargin =
             innerWidth - l.right;
 
@@ -1502,7 +1501,6 @@ for (const s of [
     "IT", "PT", "ZH",
     "AR", "HI", "BN"
 ]) {
-
     const b =
         document.createElement("button");
 
@@ -1511,9 +1509,7 @@ for (const s of [
     b.textContent = s;
 
     b.onclick = () => {
-
         closeMenu();
-
         lang.focus();
     };
 
@@ -1521,7 +1517,6 @@ for (const s of [
 }
 
 function closeMenu() {
-
     menu.hidden = true;
 
     lang.setAttribute(
@@ -1530,7 +1525,6 @@ function closeMenu() {
 }
 
 lang.onclick = () => {
-
     menu.hidden = !menu.hidden;
 
     lang.setAttribute(
@@ -1540,17 +1534,13 @@ lang.onclick = () => {
 };
 
 document.addEventListener("click", e => {
-
     if (!e.target.closest(".language-selector")) {
-
         closeMenu();
     }
 });
 
 document.addEventListener("keydown", e => {
-
     if (e.key === "Escape") {
-
         closeMenu();
     }
 });
@@ -1558,30 +1548,26 @@ document.addEventListener("keydown", e => {
 /* INTERACTION FWB SUR TÉLÉPHONE */
 
 panel.addEventListener("click", () => {
-
     if (
         mobileQuery.matches ||
         landscapeQuery.matches
     ) {
-
         panel.focus();
     }
 });
 
 document.addEventListener("pointerdown", e => {
-
     if (
         (mobileQuery.matches ||
          landscapeQuery.matches) &&
         !panel.contains(e.target) &&
         document.activeElement === panel
     ) {
-
         panel.blur();
     }
 });
 
-/* LES DEUX VIDÉOS À 20 % */
+/* VITESSES DES VIDÉOS */
 
 const homeVideoSpeed = .2;
 const presentationVideoSpeed = .15;
@@ -1610,8 +1596,16 @@ presentationVideo.addEventListener(
 
 const firefliesEnabled = true;
 const fireflyCount = 62;
+
+/* LUCIOLES DE LA PAGE D'ACCUEIL */
+
 const fireflyMinOpacity = .07;
 const fireflyMaxOpacity = .72;
+
+/* LUCIOLES DE LA PAGE PRÉSENTATION */
+
+const presentationFireflyMinOpacity = .15;
+const presentationFireflyMaxOpacity = 1;
 
 /* PARAMÈTRES DE LA TRAÎNÉE LUMINEUSE */
 
@@ -1642,7 +1636,6 @@ const random = (a, b) =>
 /* RÉPARTITION DES TAILLES DES LUCIOLES */
 
 function fireflyRadius(index) {
-
     if (index < 40) {
         return random(2, 6);
     }
@@ -1669,14 +1662,12 @@ const flies = Array.from(
 /* ADAPTATION DES CANVAS */
 
 function resize() {
-
     const d = devicePixelRatio || 1;
 
     for (const [c, g] of [
         [canvas, ctx],
         [fc, fx]
     ]) {
-
         c.width =
             Math.round(innerWidth * d);
 
@@ -1700,21 +1691,16 @@ window.addEventListener("load", resize);
 wordmark.addEventListener("load", layout);
 
 window.addEventListener("orientationchange", () => {
-
     requestAnimationFrame(resize);
-
     setTimeout(resize, 150);
 });
 
 if (typeof mobileQuery.addEventListener === "function") {
-
     mobileQuery.addEventListener("change", resize);
-
     landscapeQuery.addEventListener("change", resize);
 }
 
 if (typeof ResizeObserver !== "undefined") {
-
     const observer =
         new ResizeObserver(layout);
 
@@ -1727,7 +1713,6 @@ if (typeof ResizeObserver !== "undefined") {
 const textures = [];
 
 for (let k = 0; k < 8; k++) {
-
     const t =
         document.createElement("canvas");
 
@@ -1739,7 +1724,6 @@ for (let k = 0; k < 8; k++) {
         g.createImageData(256, 256);
 
     for (let y = 0; y < 256; y++) {
-
         for (let x = 0; x < 256; x++) {
 
             const r =
@@ -1786,10 +1770,9 @@ for (let k = 0; k < 8; k++) {
 /* ZONES INTERACTIVES */
 
 function interactiveRects() {
-
     const elements = currentSection === "home"
         ? [button, panel]
-        : [presentationPanel];
+        : [presentationPanel, presentationPdf];
 
     return elements
         .filter(element => !element.hidden)
@@ -1798,7 +1781,6 @@ function interactiveRects() {
 }
 
 function inReducedZone(x, y, rects) {
-
     if (y <= navBottom) return true;
 
     return rects.some(r =>
@@ -1812,16 +1794,13 @@ function inReducedZone(x, y, rects) {
 /* DIAMÈTRE ADAPTATIF DU HALO */
 
 function targetDiameter(x, y, rects) {
-
     if (inReducedZone(x, y, rects)) {
-
         return navigationDiameter;
     }
 
     let distance = Math.max(0, y - navBottom);
 
     for (const r of rects) {
-
         const dx = Math.max(
             r.left - x,
             0,
@@ -1862,7 +1841,6 @@ function targetDiameter(x, y, rects) {
 /* INTERRUPTION DE LA TRAÎNÉE */
 
 function stop() {
-
     previous = null;
     remaining = 0;
 }
@@ -1870,7 +1848,6 @@ function stop() {
 /* AJOUT D'UNE EMPREINTE LUMINEUSE */
 
 function addTrailPoint(x, y, time, diameter) {
-
     trail.push({
         x,
         y,
@@ -1888,14 +1865,11 @@ function addTrailPoint(x, y, time, diameter) {
 /* CONTACT DU DOIGT AVEC L'ÉCRAN */
 
 window.addEventListener("pointerdown", e => {
-
     if (e.pointerType !== "touch") return;
 
     if (!e.isPrimary) {
-
         activeTouch = null;
         stop();
-
         return;
     }
 
@@ -1926,13 +1900,10 @@ window.addEventListener("pointerdown", e => {
 /* FIN DU CONTACT TACTILE */
 
 function endTouch(e) {
-
     if (e.pointerType !== "touch") return;
 
     if (e.pointerId === activeTouch) {
-
         activeTouch = null;
-
         stop();
     }
 }
@@ -1948,7 +1919,6 @@ window.addEventListener(
 /* DÉPLACEMENT DE LA SOURIS ET DU DOIGT */
 
 window.addEventListener("pointermove", e => {
-
     if (!e.isPrimary || opened) return;
 
     if (
@@ -1974,7 +1944,6 @@ window.addEventListener("pointermove", e => {
         targetDiameter(x, y, rects);
 
     if (!previous) {
-
         currentDiameter = target;
 
         if (
@@ -1982,7 +1951,6 @@ window.addEventListener("pointermove", e => {
             e.movementX ||
             e.movementY
         ) {
-
             addTrailPoint(
                 x,
                 y,
@@ -2015,7 +1983,6 @@ window.addEventListener("pointermove", e => {
         smoothing;
 
     if (reduced) {
-
         currentDiameter =
             navigationDiameter;
     }
@@ -2025,7 +1992,6 @@ window.addEventListener("pointermove", e => {
         p <= d;
         p += spacing
     ) {
-
         const f = p / d;
 
         const px =
@@ -2040,11 +2006,8 @@ window.addEventListener("pointermove", e => {
             f;
 
         if (inReducedZone(px, py, rects)) {
-
             diameter = navigationDiameter;
-
         } else {
-
             diameter = Math.min(
                 diameter,
                 targetDiameter(px, py, rects)
@@ -2074,7 +2037,6 @@ window.addEventListener("pointermove", e => {
     };
 
     if (trail.length > 10000) {
-
         trail = trail.slice(-10000);
     }
 
@@ -2085,7 +2047,6 @@ document.documentElement.addEventListener(
 );
 
 window.addEventListener("blur", () => {
-
     activeTouch = null;
     stop();
 });
@@ -2095,7 +2056,6 @@ window.addEventListener("blur", () => {
 let last = performance.now();
 
 function animate(now) {
-
     const dt =
         Math.min(
             .05,
@@ -2126,7 +2086,6 @@ function animate(now) {
         );
 
         for (const p of trail) {
-
             const life =
                 1 -
                 Math.max(
@@ -2154,8 +2113,20 @@ function animate(now) {
         /* ANIMATION DES 62 LUCIOLES */
 
         if (firefliesEnabled) {
-
             const t = now / 1000;
+
+            const onPresentation =
+                currentSection === "presentation";
+
+            const minOpacity =
+                onPresentation
+                    ? presentationFireflyMinOpacity
+                    : fireflyMinOpacity;
+
+            const maxOpacity =
+                onPresentation
+                    ? presentationFireflyMaxOpacity
+                    : fireflyMaxOpacity;
 
             for (const f of flies) {
 
@@ -2203,11 +2174,8 @@ function animate(now) {
                     );
 
                 const a =
-                    fireflyMinOpacity +
-                    (
-                        fireflyMaxOpacity -
-                        fireflyMinOpacity
-                    ) * pulse;
+                    minOpacity +
+                    (maxOpacity - minOpacity) * pulse;
 
                 const r = f.r;
 
@@ -2255,7 +2223,6 @@ function animate(now) {
 /* OUVERTURE DE LA BANDE-ANNONCE */
 
 button.onclick = () => {
-
     closeMenu();
 
     opened = true;
@@ -2280,14 +2247,13 @@ button.onclick = () => {
 
 /* FERMETURE DE LA BANDE-ANNONCE */
 
-$("close-trailer").onclick =
-    () => modal.close();
+$("close-trailer").onclick = () => modal.close();
 
 modal.addEventListener("click", e => {
-
     if (e.target !== modal) return;
 
-    const r = modal.getBoundingClientRect();
+    const r =
+        modal.getBoundingClientRect();
 
     if (
         e.clientX < r.left ||
@@ -2295,13 +2261,11 @@ modal.addEventListener("click", e => {
         e.clientY < r.top ||
         e.clientY > r.bottom
     ) {
-
         modal.close();
     }
 });
 
 modal.addEventListener("close", () => {
-
     player.removeAttribute("src");
 
     opened = false;
@@ -2309,26 +2273,23 @@ modal.addEventListener("close", () => {
     stop();
 
     if (wasPlaying && currentSection === "home") {
-
         video.play().catch(() => {});
     }
 
     if (soundEnabled) {
-
         playAmbientSound();
     }
 
     if (currentSection === "home") {
-
         button.focus();
     }
 });
 
 /* CHANGEMENT DE SECTION */
+
 /* La boucle sonore continue sans interruption */
 
 function showSection(section) {
-
     closeMenu();
 
     currentSection = section;
@@ -2353,7 +2314,6 @@ function showSection(section) {
             presentationVideoSpeed;
 
         presentationVideo.play().catch(error => {
-
             console.warn(
                 "Lecture de la vidéo Présentation :",
                 error
@@ -2376,7 +2336,6 @@ function showSection(section) {
             homeVideoSpeed;
 
         if (!opened) {
-
             video.play().catch(() => {});
         }
 
@@ -2395,11 +2354,9 @@ function showSection(section) {
 /* OUVERTURE DE LA PRÉSENTATION */
 
 presentationLink.addEventListener("click", e => {
-
     e.preventDefault();
 
     if (location.hash !== "#presentation") {
-
         history.pushState(
             null,
             "",
@@ -2413,11 +2370,9 @@ presentationLink.addEventListener("click", e => {
 /* RETOUR À L'ACCUEIL PAR LE LOGO */
 
 homeLink.addEventListener("click", e => {
-
     e.preventDefault();
 
     if (location.hash) {
-
         history.pushState(
             null,
             "",
@@ -2432,13 +2387,10 @@ homeLink.addEventListener("click", e => {
 /* En attente de création */
 
 for (const link of navigation.querySelectorAll("a")) {
-
     if (link === presentationLink) continue;
 
     link.addEventListener("click", e => {
-
         e.preventDefault();
-
         closeMenu();
     });
 }
@@ -2446,7 +2398,6 @@ for (const link of navigation.querySelectorAll("a")) {
 /* HISTORIQUE DU NAVIGATEUR */
 
 function restoreSection() {
-
     showSection(
         location.hash === "#presentation"
             ? "presentation"
