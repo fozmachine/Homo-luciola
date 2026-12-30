@@ -165,6 +165,17 @@ nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 
 #spectacle h1 { font-size: calc(clamp(24px, 2.2vw, 32px) - 3pt); margin: 0 0 .35em; }
 #spectacle h2 { font-size: clamp(19px, 1.7vw, 25px); margin: .75em 0 .18em; }
 #spectacle h1 + h2 { margin-top: 0; }
+#spectacle .spectacle-heading {
+    box-sizing: border-box; display: flex; align-items: center; gap: 12px;
+    min-height: 64px; padding: 8px 12px; border: 1px solid var(--gold);
+}
+#spectacle .spectacle-title-logo {
+    display: block; width: 42px; height: 46px; flex: 0 0 42px;
+    background: var(--gold);
+    -webkit-mask: url("_Logo_holu.png") center/contain no-repeat;
+    mask: url("_Logo_holu.png") center/contain no-repeat;
+    mask-mode: luminance;
+}
 #spectacle p { margin: 0; }
 #spectacle .forms { min-width: 0; container-type: inline-size; }
 #spectacle .forms > h2 { margin: 0 0 1.15em; font-size: clamp(23px, 2.1vw, 30px); }
@@ -245,7 +256,7 @@ nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 
 <section id="spectacle" hidden aria-label="Spectacle">
     <article>
         <div class="spectacle-panel">
-            <h1>Homo-Luciola</h1>
+            <h1 class="spectacle-heading"><span class="spectacle-title-logo" aria-hidden="true"></span><span>Homo-Luciola</span></h1>
             <h2>Le spectacle</h2>
             <p>Homo-Luciola est une création pluridisciplinaire où danse verticale, images projetées, lumière et son composent une écriture vivante. Le corps suspendu devient pinceau lumineux, et l’architecture devient surface d’apparition. Chaque représentation s’écrit avec le lieu, dans un dialogue entre geste, image, espace et perception.</p>
             <h2>L’univers dramaturgique</h2>
@@ -254,7 +265,7 @@ nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 
             <p>La danse verticale rencontre la Fōz Machine : les gestes lumineux sont captés, transformés et projetés en temps réel. Le mur n’est plus un simple décor, mais un partenaire. Le son, le mouvement et l’image se répondent dans une composition sensible au contexte et au rythme du public.</p>
         </div>
         <div class="spectacle-panel forms">
-            <h2>Les différentes formes du spectacle</h2>
+            <h2 class="spectacle-heading">Les différentes formes du spectacle</h2>
             <section class="spectacle-form">
                 <h3>En espace public</h3>
                 <div class="spectacle-photos">
