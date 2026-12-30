@@ -169,9 +169,14 @@ nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 
     box-sizing: border-box; display: flex; align-items: center; gap: 12px;
     min-height: 64px; padding: 8px 12px; border: 1px solid var(--gold);
 }
-#spectacle h1.spectacle-heading { width: fit-content; max-width: 100%; min-height: 0; }
+#spectacle h1.spectacle-heading { width: fit-content; max-width: 100%; min-height: 0; margin-inline: auto; }
 #spectacle .spectacle-title-logo {
-    display: block; width: 52.5px; height: 57.5px; flex: 0 0 52.5px;
+    box-sizing: border-box; display: grid; place-items: center;
+    width: 69px; height: 69px; flex: 0 0 69px;
+    border: 1px solid var(--gold); border-radius: 50%;
+}
+#spectacle .spectacle-title-logo::before {
+    content: ""; display: block; width: 52.5px; height: 57.5px;
     background: var(--gold);
     -webkit-mask: url("_Logo_holu.png") center/contain no-repeat;
     mask: url("_Logo_holu.png") center/contain no-repeat;
