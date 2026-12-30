@@ -157,12 +157,12 @@ nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 
     box-sizing: border-box; position: relative; z-index: 1;
     padding: clamp(20px, 3vw, 38px); border: 1px solid var(--gold);
     background: rgba(0,0,0,.70); color: var(--ivory);
-    font-size: clamp(16px, 1.35vw, 20px);
+    font-size: clamp(15px, 1.15vw, 18px); line-height: 1.6;
 }
 #spectacle h1, #spectacle h2, #spectacle h3 {
     color: var(--gold); font-weight: normal; letter-spacing: 1px; line-height: 1.3;
 }
-#spectacle h1 { font-size: clamp(24px, 2.2vw, 32px); margin: 0 0 1.1em; }
+#spectacle h1 { font-size: calc(clamp(24px, 2.2vw, 32px) - 3pt); margin: 0 0 1.1em; }
 #spectacle h2 { font-size: clamp(19px, 1.7vw, 25px); margin: 1.3em 0 .45em; }
 #spectacle p { margin: 0; }
 #spectacle .forms { min-width: 0; }
@@ -172,7 +172,11 @@ nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 
 #spectacle figure { margin: 0; min-width: 0; }
 #spectacle .spectacle-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 #spectacle img { width: 100%; height: auto; display: block; }
-#spectacle figcaption { margin-top: 5px; font-size: 12px; color: var(--ivory); opacity: .8; }
+#spectacle .spectacle-photo-crop { position: relative; overflow: hidden; aspect-ratio: 1600 / 900; }
+#spectacle .spectacle-photo-crop img { position: absolute; top: -16.666667%; left: 0; width: 100%; max-width: none; }
+#spectacle .spectacle-photo-crop.charlyne { aspect-ratio: 1020 / 650; }
+#spectacle .spectacle-photo-crop.charlyne img { width: 156.862745%; left: -44.117647%; top: -34.615385%; }
+#spectacle figcaption { margin-top: 2px; font-size: 12px; line-height: 1; color: var(--ivory); opacity: .8; }
 #spectacle .spectacle-caption { margin-top: 12px; font-size: clamp(15px, 1.15vw, 18px); line-height: 1.6; }
 @media (max-width: 700px) and (orientation: portrait), (max-width: 540px) {
     #spectacle { padding: 20px 4%; }
@@ -252,11 +256,11 @@ nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 
                 <h3>En espace public</h3>
                 <div class="spectacle-photos">
                     <figure>
-                        <img src="giada-WA0004.svg" alt="Homo-Luciola — Giada" loading="lazy">
+                        <div class="spectacle-photo-crop"><img src="giada-WA0004.svg" alt="Homo-Luciola — Giada" loading="lazy"></div>
                         <figcaption>Photo : Giada</figcaption>
                     </figure>
                     <figure>
-                        <img src="giada-WA0015.svg" alt="Homo-Luciola — Giada" loading="lazy">
+                        <div class="spectacle-photo-crop"><img src="giada-WA0015.svg" alt="Homo-Luciola — Giada" loading="lazy"></div>
                         <figcaption>Photo : Giada</figcaption>
                     </figure>
                 </div>
@@ -265,7 +269,7 @@ nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 
             <section class="spectacle-form">
                 <h3>Au théâtre</h3>
                 <figure>
-                    <img src="charlyne-6.svg" alt="Homo-Luciola — Charlyne" loading="lazy">
+                    <div class="spectacle-photo-crop charlyne"><img src="charlyne-6.svg" alt="Homo-Luciola — Charlyne" loading="lazy"></div>
                     <figcaption>Photo : Charlyne</figcaption>
                 </figure>
                 <p class="spectacle-caption">Seule une forme longue d'environ 50 minutes est proposée (un travail de scénario, de dramaturgie et sur le décor est encore en cours, nous recherchons des résidences dans ce sens.)</p>
