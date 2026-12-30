@@ -692,9 +692,8 @@ const initialDiameter = 100;
 const navigationDiameter = 50;
 const transitionDistance = 35;
 const initialOpacity = .80;
-const spacing = 5;
-const maxTrailPoints = 1000;
-const trailFrameInterval = 1000 / 60;
+const spacing = 1.5;
+const maxTrailPoints = 10000;
 const fireflyFrameInterval = 1000 / 30;
 const canvas = $("light-trail");
 const ctx = canvas.getContext("2d");
@@ -726,10 +725,11 @@ const flies = Array.from( {length: fireflyCount}, (_, index) => ({
 
 /* ADAPTATION DES CANVAS */
 function resize() {
-    // Des halos volontairement doux ne nécessitent pas la résolution Retina.
-    const d = Math.min(devicePixelRatio || 1, 1);
+    // Traînée : résolution native, comme dans la version d’origine.
+    // Lucioles : conserver le canvas allégé.
+    const nativeDpr = devicePixelRatio || 1;
     cachedInteractiveRects = null;
-    for (const [c, g] of [ [canvas, ctx], [fc, fx] ]) {
+    for (const [c, g, d] of [[canvas, ctx, nativeDpr], [fc, fx, Math.min(nativeDpr, 1)]]) {
         c.width = Math.round(innerWidth * d);
         c.height = Math.round(innerHeight * d);
         g.setTransform(d, 0, 0, d, 0, 0);
@@ -760,23 +760,21 @@ if (typeof ResizeObserver !== "undefined") {
 
 /* TEXTURE VAPOREUSE DE LA TRAÎNÉE */
 const textures = [];
-const textureSize = 128;
-for (let k = 0; k < 4; k++) {
+for (let k = 0; k < 8; k++) {
     const t = document.createElement("canvas");
-    t.width = t.height = textureSize;
+    t.width = t.height = 256;
     const g = t.getContext("2d");
-    const im = g.createImageData(textureSize, textureSize);
-    const center = (textureSize - 1) / 2;
-    for (let y = 0; y < textureSize; y++) {
-        for (let x = 0; x < textureSize; x++) {
-            const r = Math.hypot(x - center, y - center) / (textureSize / 2);
-            const i = (y * textureSize + x) * 4;
+    const im = g.createImageData(256, 256);
+    for (let y = 0; y < 256; y++) {
+        for (let x = 0; x < 256; x++) {
+            const r = Math.hypot( x - 127.5, y - 127.5 ) / 128;
+            const i = (y * 256 + x) * 4;
             if (r >= 1) continue;
             const gaussian = Math.exp(-3.2 * r * r);
             const edge = Math.pow(1 - r * r, 2);
             const profile = gaussian * edge;
             const grain = random(.97, 1);
-            im.data.set([ 241, 237, 222, Math.round( 255 * .28 * profile * grain ) ], i);
+            im.data.set([ 241, 237, 222, Math.round( 255 * .095 * profile * grain ) ], i);
         }
     }
     g.putImageData(im, 0, 0);
@@ -929,7 +927,6 @@ window.addEventListener("blur", () => {
 });
 
 /* ANIMATION GÉNÉRALE */
-let lastTrailFrame = -Infinity;
 let lastFireflyFrame = -Infinity;
 let trailWasDrawn = false;
 let firefliesWereDrawn = false;
@@ -940,28 +937,20 @@ function animate(now) {
         trailWasDrawn = firefliesWereDrawn = false;
         lastFireflyFrame = now;
     } else {
-        /* TRAÎNÉE : 60 IMAGES/S MAXIMUM, AUCUN REDESSIN À L'ARRÊT */
-        if (now - lastTrailFrame >= trailFrameInterval - 1) {
-            lastTrailFrame = now;
-            if (trail.length && now - trail[0].time >= duration) {
-                let expired = 0;
-                while (expired < trail.length && now - trail[expired].time >= duration) expired++;
-                trail.splice(0, expired);
+        /* TRAÎNÉE : MÉTHODE DE RENDU D'ORIGINE, SANS LIMITATION DE FRÉQUENCE */
+        if (trailWasDrawn || trail.length) {
+            ctx.clearRect(0, 0, innerWidth, innerHeight);
+            ctx.save();
+            ctx.globalCompositeOperation = "lighten";
+            trail = trail.filter(p => now - p.time < duration);
+            for (const p of trail) {
+                const life = 1 - Math.max(0, now - p.time) / duration;
+                const d = 1 + (p.diameter - 1) * life;
+                ctx.globalAlpha = life;
+                ctx.drawImage(p.texture, p.x - d / 2, p.y - d / 2, d, d);
             }
-            if (trailWasDrawn || trail.length) {
-                ctx.clearRect(0, 0, innerWidth, innerHeight);
-                ctx.save();
-                ctx.globalCompositeOperation = "lighten";
-                for (const p of trail) {
-                    const life = 1 - Math.max(0, now - p.time) / duration;
-                    if (life <= 0) continue;
-                    const d = 1 + (p.diameter - 1) * life;
-                    ctx.globalAlpha = life;
-                    ctx.drawImage(p.texture, p.x - d / 2, p.y - d / 2, d, d);
-                }
-                ctx.restore();
-                trailWasDrawn = trail.length > 0;
-            }
+            ctx.restore();
+            trailWasDrawn = trail.length > 0;
         }
 
         /* LUCIOLES : HALO PRÉCALCULÉ, 30 IMAGES/S */
