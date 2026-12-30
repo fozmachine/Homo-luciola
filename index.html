@@ -692,7 +692,10 @@ const initialDiameter = 100;
 const navigationDiameter = 50;
 const transitionDistance = 35;
 const initialOpacity = .80;
-const spacing = 1.5;
+const spacing = 5;
+const maxTrailPoints = 1000;
+const trailFrameInterval = 1000 / 60;
+const fireflyFrameInterval = 1000 / 30;
 const canvas = $("light-trail");
 const ctx = canvas.getContext("2d");
 const fc = $("fireflies");
@@ -703,6 +706,9 @@ let previous = null;
 let remaining = 0;
 let currentDiameter = initialDiameter;
 let activeTouch = null;
+let cachedInteractiveRects = null;
+let interactiveRectsTime = -Infinity;
+const spectaclePanels = Array.from(document.querySelectorAll("#spectacle .spectacle-panel"));
 const random = (a, b) => a + Math.random() * (b - a);
 
 /* RÉPARTITION DES TAILLES DES LUCIOLES */
@@ -720,7 +726,9 @@ const flies = Array.from( {length: fireflyCount}, (_, index) => ({
 
 /* ADAPTATION DES CANVAS */
 function resize() {
-    const d = devicePixelRatio || 1;
+    // Des halos volontairement doux ne nécessitent pas la résolution Retina.
+    const d = Math.min(devicePixelRatio || 1, 1);
+    cachedInteractiveRects = null;
     for (const [c, g] of [ [canvas, ctx], [fc, fx] ]) {
         c.width = Math.round(innerWidth * d);
         c.height = Math.round(innerHeight * d);
@@ -752,15 +760,17 @@ if (typeof ResizeObserver !== "undefined") {
 
 /* TEXTURE VAPOREUSE DE LA TRAÎNÉE */
 const textures = [];
-for (let k = 0; k < 8; k++) {
+const textureSize = 128;
+for (let k = 0; k < 4; k++) {
     const t = document.createElement("canvas");
-    t.width = t.height = 256;
+    t.width = t.height = textureSize;
     const g = t.getContext("2d");
-    const im = g.createImageData(256, 256);
-    for (let y = 0; y < 256; y++) {
-        for (let x = 0; x < 256; x++) {
-            const r = Math.hypot( x - 127.5, y - 127.5 ) / 128;
-            const i = (y * 256 + x) * 4;
+    const im = g.createImageData(textureSize, textureSize);
+    const center = (textureSize - 1) / 2;
+    for (let y = 0; y < textureSize; y++) {
+        for (let x = 0; x < textureSize; x++) {
+            const r = Math.hypot(x - center, y - center) / (textureSize / 2);
+            const i = (y * textureSize + x) * 4;
             if (r >= 1) continue;
             const gaussian = Math.exp(-3.2 * r * r);
             const edge = Math.pow(1 - r * r, 2);
@@ -773,11 +783,31 @@ for (let k = 0; k < 8; k++) {
     textures.push(t);
 }
 
+/* HALO DES LUCIOLES PRÉCALCULÉ */
+const fireflyTexture = document.createElement("canvas");
+fireflyTexture.width = fireflyTexture.height = 128;
+const fireflyTextureCtx = fireflyTexture.getContext("2d");
+const fireflyGradient = fireflyTextureCtx.createRadialGradient(64, 64, 0, 64, 64, 64);
+fireflyGradient.addColorStop(0, "rgba(241,237,222,1)");
+fireflyGradient.addColorStop(.22, "rgba(241,237,222,.65)");
+fireflyGradient.addColorStop(.55, "rgba(241,237,222,.20)");
+fireflyGradient.addColorStop(1, "rgba(241,237,222,0)");
+fireflyTextureCtx.fillStyle = fireflyGradient;
+fireflyTextureCtx.fillRect(0, 0, 128, 128);
+
 /* ZONES INTERACTIVES */
 function interactiveRects() {
-    const elements = currentSection === "home" ? [button, panel] : [presentationPanel, presentationPdf];
-    return elements .filter(element => !element.hidden) .map(element => element.getBoundingClientRect()) .filter(r => r.width > 0 && r.height > 0);
+    const now = performance.now();
+    if (cachedInteractiveRects && now - interactiveRectsTime < 32) return cachedInteractiveRects;
+    const elements = currentSection === "home" ? [button, panel] :
+        currentSection === "spectacle" ? spectaclePanels : [presentationPanel, presentationPdf];
+    cachedInteractiveRects = elements.filter(element => !element.hidden)
+        .map(element => element.getBoundingClientRect())
+        .filter(r => r.width > 0 && r.height > 0);
+    interactiveRectsTime = now;
+    return cachedInteractiveRects;
 }
+window.addEventListener("scroll", () => { cachedInteractiveRects = null; }, {passive: true, capture: true});
 function inReducedZone(x, y, rects) {
     if (y <= navBottom) return true;
     return rects.some(r => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom );
@@ -888,8 +918,8 @@ window.addEventListener("pointermove", e => {
     remaining = (remaining + d) % spacing;
     previous = {
         x, y, time: now, diameter: currentDiameter };
-    if (trail.length > 10000) {
-        trail = trail.slice(-10000);
+    if (trail.length > maxTrailPoints) {
+        trail.splice(0, trail.length - maxTrailPoints);
     }
 }, {passive: true});
 document.documentElement.addEventListener( "pointerleave", stop );
@@ -899,52 +929,67 @@ window.addEventListener("blur", () => {
 });
 
 /* ANIMATION GÉNÉRALE */
-let last = performance.now();
+let lastTrailFrame = -Infinity;
+let lastFireflyFrame = -Infinity;
+let trailWasDrawn = false;
+let firefliesWereDrawn = false;
 function animate(now) {
-    const dt = Math.min( .05, Math.max(0, now - last) / 1000 );
-    last = now;
-    ctx.clearRect( 0, 0, innerWidth, innerHeight );
-    fx.clearRect( 0, 0, innerWidth, innerHeight );
-    if (!opened) {
-
-        /* TRAÎNÉE LUMINEUSE */
-        ctx.save();
-        ctx.globalCompositeOperation = "lighten";
-        trail = trail.filter( p => now - p.time < duration );
-        for (const p of trail) {
-            const life = 1 - Math.max( 0, now - p.time ) / duration;
-            const d = 1 + (p.diameter - 1) * life;
-            ctx.globalAlpha = life;
-            ctx.drawImage( p.texture, p.x - d / 2, p.y - d / 2, d, d );
+    if (opened) {
+        if (trailWasDrawn) ctx.clearRect(0, 0, innerWidth, innerHeight);
+        if (firefliesWereDrawn) fx.clearRect(0, 0, innerWidth, innerHeight);
+        trailWasDrawn = firefliesWereDrawn = false;
+        lastFireflyFrame = now;
+    } else {
+        /* TRAÎNÉE : 60 IMAGES/S MAXIMUM, AUCUN REDESSIN À L'ARRÊT */
+        if (now - lastTrailFrame >= trailFrameInterval - 1) {
+            lastTrailFrame = now;
+            if (trail.length && now - trail[0].time >= duration) {
+                let expired = 0;
+                while (expired < trail.length && now - trail[expired].time >= duration) expired++;
+                trail.splice(0, expired);
+            }
+            if (trailWasDrawn || trail.length) {
+                ctx.clearRect(0, 0, innerWidth, innerHeight);
+                ctx.save();
+                ctx.globalCompositeOperation = "lighten";
+                for (const p of trail) {
+                    const life = 1 - Math.max(0, now - p.time) / duration;
+                    if (life <= 0) continue;
+                    const d = 1 + (p.diameter - 1) * life;
+                    ctx.globalAlpha = life;
+                    ctx.drawImage(p.texture, p.x - d / 2, p.y - d / 2, d, d);
+                }
+                ctx.restore();
+                trailWasDrawn = trail.length > 0;
+            }
         }
-        ctx.restore();
 
-        /* ANIMATION DES 62 LUCIOLES */
-        if (firefliesEnabled) {
+        /* LUCIOLES : HALO PRÉCALCULÉ, 30 IMAGES/S */
+        if (firefliesEnabled && now - lastFireflyFrame >= fireflyFrameInterval - 1) {
+            const dt = Math.min(.10, Math.max(0, now - lastFireflyFrame) / 1000);
+            lastFireflyFrame = now;
+            fx.clearRect(0, 0, innerWidth, innerHeight);
             const t = now / 1000;
             const onPresentation = currentSection === "presentation" || currentSection === "spectacle";
             const minOpacity = onPresentation ? presentationFireflyMinOpacity : fireflyMinOpacity;
             const maxOpacity = onPresentation ? presentationFireflyMaxOpacity : fireflyMaxOpacity;
             for (const f of flies) {
-                f.x += dt * f.speed * ( .009 * Math.sin(t * .31 + f.phase) + .004 * Math.sin(t * .17) );
-                f.y += dt * f.speed * ( .012 * Math.cos(t * .24 + f.phase) + .003 * Math.cos(t * .19) );
+                f.x += dt * f.speed * (.009 * Math.sin(t * .31 + f.phase) + .004 * Math.sin(t * .17));
+                f.y += dt * f.speed * (.012 * Math.cos(t * .24 + f.phase) + .003 * Math.cos(t * .19));
                 if (f.x < -.03) f.x = 1.03;
                 if (f.x > 1.03) f.x = -.03;
                 if (f.y < -.03) f.y = 1.03;
                 if (f.y > 1.03) f.y = -.03;
                 const x = f.x * innerWidth;
                 const y = navBottom + f.y * (innerHeight - navBottom);
-                const pulse = Math.pow( .5 + .5 * Math.sin( t * f.pulse + f.phase ), 3.5 );
-                const a = minOpacity + (maxOpacity - minOpacity) * pulse;
+                const pulse = Math.pow(.5 + .5 * Math.sin(t * f.pulse + f.phase), 3.5);
+                const opacity = minOpacity + (maxOpacity - minOpacity) * pulse;
                 const r = onPresentation ? f.r * 1.30 : f.r;
-                const g = fx.createRadialGradient( x, y, 0, x, y, r );
-                g.addColorStop( 0, `rgba(241,237,222,${a})` );
-                g.addColorStop( .22, `rgba(241,237,222,${a * .65})` );
-                g.addColorStop( .55, `rgba(241,237,222,${a * .20})` );
-                g.addColorStop( 1, "rgba(241,237,222,0)" );
-                fx.fillStyle = g;
-                fx.fillRect( x - r, y - r, r * 2, r * 2 );
+                fx.globalAlpha = opacity;
+                fx.drawImage(fireflyTexture, x - r, y - r, r * 2, r * 2);
             }
+            fx.globalAlpha = 1;
+            firefliesWereDrawn = true;
         }
     }
     requestAnimationFrame(animate);
@@ -994,6 +1039,7 @@ modal.addEventListener("close", () => {
 function showSection(section) {
     closeMenu();
     currentSection = section;
+    cachedInteractiveRects = null;
     const isPresentation = section === "presentation";
     const isSpectacle = section === "spectacle";
     $("spectacle").hidden = !isSpectacle;
