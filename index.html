@@ -687,7 +687,7 @@ const presentationFireflyMinOpacity = .35;
 const presentationFireflyMaxOpacity = 1;
 
 /* PARAMÈTRES DE LA TRAÎNÉE LUMINEUSE */
-const duration = 3000;
+const duration = 2000;
 const initialDiameter = 100;
 const navigationDiameter = 50;
 const transitionDistance = 35;
@@ -776,7 +776,7 @@ for (let k = 0; k < 4; k++) {
             const edge = Math.pow(1 - r * r, 2);
             const profile = gaussian * edge;
             const grain = random(.97, 1);
-            im.data.set([ 241, 237, 222, Math.round( 255 * .095 * profile * grain ) ], i);
+            im.data.set([ 241, 237, 222, Math.round( 255 * .28 * profile * grain ) ], i);
         }
     }
     g.putImageData(im, 0, 0);
